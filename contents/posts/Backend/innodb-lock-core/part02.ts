@@ -94,7 +94,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
     if (sprite) s.tween(sprite, { alpha }, { dur: 0.4, delay });
   });
 
-  const placeLine = (s, id, y, { delay = 0, text = "시점선" } = {}) => {
+  const placeLine = (s, id, y, { delay = 0, text = "스냅샷 선" } = {}) => {
     snapshotLine(s, id, { x: LINE_X, y, w: LINE_W, text }, { delay, dur: 0.8 });
     if (!s.instant) s.get(id).x2 = s.get(id).x;
   };
@@ -120,7 +120,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
     return { times, end: time };
   };
 
-  const startRead = (s, { lineId = "snap", markerId = "mk-A", markerText = "트랜잭션 A", readId = "read-A", readY = READ_Y.A, lineY, index, value, fromY = 460, fill, tagText = "시점선", request = true, onSee }) => {
+  const startRead = (s, { lineId = "snap", markerId = "mk-A", markerText = "트랜잭션 A", readId = "read-A", readY = READ_Y.A, lineY, index, value, fromY = 460, fill, tagText = "스냅샷 선", request = true, onSee }) => {
     const arrival = request ? send(s, elbow([330, fromY], [LINE_X, lineY], "hvh", RAIL_X), { text: "SELECT", at: 0.1 }) : 0.1;
     placeLine(s, lineId, lineY, { delay: arrival, text: tagText });
     const markerAt = arrival + 0.9;
@@ -288,8 +288,8 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         },
       },
       {
-        caption: "A 가 SELECT 를 시작하면 체인에 시점선이 놓인다",
-        note: "A 가 SELECT 를 시작하면, 읽을 때 기준으로 삼는 그 순간의 커밋 상태가 정해집니다. 이것을 스냅샷이라고 부릅니다. 이 스냅샷이 가리키는 시점을 체인에 가로선으로 표시하고 시점선이라고 부르겠습니다. B 는 아직 커밋하지 않았으므로 B 의 버전은 시점선 이후에 생긴 버전으로 취급되고, A 에게 보이지 않습니다.",
+        caption: "A 가 SELECT 를 시작하면 체인에 스냅샷 선이 놓인다",
+        note: "A 가 SELECT 를 시작하면, 읽을 때 기준으로 삼는 그 순간의 커밋 상태가 정해집니다. 이것을 스냅샷이라고 부릅니다. 이 스냅샷이 가리키는 시점을 체인에 가로선으로 표시하고 스냅샷 선이라고 부르겠습니다. B 는 아직 커밋하지 않았으므로 B 의 버전은 스냅샷 선 이후에 생긴 버전으로 취급되고, A 에게 보이지 않습니다.",
         enter(s) {
           const arrival = send(s, elbow([330, 460], [LINE_X, LINE_Y.low], "hvh", RAIL_X), { text: "SELECT", at: 0.1 });
           placeLine(s, "snap", LINE_Y.low, { delay: arrival });
@@ -297,7 +297,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
       },
       {
         caption: "커밋 전 버전은 건너뛴다",
-        note: "읽기는 체인의 맨 위에서 시작해 아래로 내려갑니다. 커밋되지 않은 버전은 시점선 이후에 생긴 것이므로 읽지 않고 건너뜁니다. 그 버전이 커밋되기를 기다리지도 않습니다.",
+        note: "읽기는 체인의 맨 위에서 시작해 아래로 내려갑니다. 커밋되지 않은 버전은 스냅샷 선 이후에 생긴 것이므로 읽지 않고 건너뜁니다. 그 버전이 커밋되기를 기다리지도 않습니다.",
         enter(s) {
           pill(s, "mk-A", { x: 225 - 39, y: 396, text: "SELECT", w: 78, fill: COLOR.dark, color: COLOR.white, z: 40 }, { dur: 0, noFade: true });
           const endX = markerBoxFor(2, "트랜잭션 A").x + markerBoxFor(2, "트랜잭션 A").w / 2;
@@ -322,12 +322,12 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
   defineChapter({
     n: 9,
     eyebrow: EYEBROW,
-    title: "시점선이 어디 놓이느냐에 따라 보이는 버전이 달라진다",
+    title: "스냅샷 선이 어디 놓이느냐에 따라 보이는 버전이 달라진다",
     keep: CHAIN_KEEP,
     steps: [
       {
         caption: "커밋된 버전이 세 개 있다",
-        note: "이번에는 커밋된 버전이 세 개 있습니다. 값은 8, 9, 10 이고 체인 맨 위가 가장 최근입니다. 이 중 어느 버전이 보이는지는 시점선이 놓이는 자리가 정합니다.",
+        note: "이번에는 커밋된 버전이 세 개 있습니다. 값은 8, 9, 10 이고 체인 맨 위가 가장 최근입니다. 이 중 어느 버전이 보이는지는 스냅샷 선이 놓이는 자리가 정합니다.",
         enter(s) {
           readers(s);
           putCard(s, 0, 0, true, { delay: 0.2 });
@@ -359,7 +359,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
       },
       {
         caption: "선을 맨 위로 올리면 8 이 보인다",
-        note: "선이 가장 위에 놓이면 모든 버전이 선 아래에 있으므로 가장 최근인 8 이 보입니다. 정리하면 시점선 아래에서 가장 새로 커밋된 버전이 보이는 값입니다.",
+        note: "선이 가장 위에 놓이면 모든 버전이 선 아래에 있으므로 가장 최근인 8 이 보입니다. 정리하면 스냅샷 선 아래에서 가장 새로 커밋된 버전이 보이는 값입니다.",
         enter(s) {
           moveRead(s, { lineY: LINE_Y.top, index: 0, value: 8, onSee: () => { ring(s, 1, false); ring(s, 0, true); } });
           fadeCards(s, [0], 1, 0.2);
@@ -398,12 +398,12 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
   defineChapter({
     n: 10,
     eyebrow: EYEBROW,
-    title: "READ COMMITTED 는 문장마다 시점선을 새로 놓는다",
+    title: "READ COMMITTED 는 문장마다 스냅샷 선을 새로 놓는다",
     keep: CHAIN_KEEP,
     steps: [
       {
         caption: "체인에는 10 하나만 있다",
-        note: "READ COMMITTED 부터 보겠습니다. 이 격리 수준에서는 시점선을 언제 놓느냐가 핵심입니다. 지금 체인에는 10 하나만 있습니다.",
+        note: "READ COMMITTED 부터 보겠습니다. 이 격리 수준에서는 스냅샷 선을 언제 놓느냐가 핵심입니다. 지금 체인에는 10 하나만 있습니다.",
         enter(s) {
           singleVersionSetup(s, "READ COMMITTED");
         },
@@ -417,7 +417,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
       },
       {
         caption: "그 사이 다른 트랜잭션이 9 를 커밋한다",
-        note: "그 사이 트랜잭션 B 가 9 를 커밋해서 체인 위에 새 버전이 붙었습니다. 이 버전은 A 의 시점선 이후에 생긴 것이라서, A 에게는 아직 보이지 않습니다.",
+        note: "그 사이 트랜잭션 B 가 9 를 커밋해서 체인 위에 새 버전이 붙었습니다. 이 버전은 A 의 스냅샷 선 이후에 생긴 것이라서, A 에게는 아직 보이지 않습니다.",
         enter(s) {
           commitNine(s);
         },
@@ -438,7 +438,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
   defineChapter({
     n: 11,
     eyebrow: EYEBROW,
-    title: "REPEATABLE READ 는 첫 읽기에서 놓은 시점선을 끝까지 쓴다",
+    title: "REPEATABLE READ 는 첫 읽기에서 놓은 스냅샷 선을 끝까지 쓴다",
     keep: CHAIN_KEEP,
     steps: [
       {
@@ -499,27 +499,27 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         },
       },
       {
-        caption: "A 의 시점선은 문장마다 올라가 8 을 읽는다",
+        caption: "A 의 스냅샷 선은 문장마다 올라가 8 을 읽는다",
         note: "A 는 문장마다 선을 새로 놓습니다. 문장을 실행할 때마다 선이 최신 쪽으로 올라가서, 마지막 문장에서는 8 을 읽습니다.",
         enter(s) {
           const fill = COLOR.accentInk;
-          startRead(s, { lineId: "snap-A", markerId: "mk-A", lineY: LINE_Y.low, index: 2, value: 10, fromY: 390, fill, tagText: "A 의 시점선", request: false, onSee: () => ring(s, 2, true) });
+          startRead(s, { lineId: "snap-A", markerId: "mk-A", lineY: LINE_Y.low, index: 2, value: 10, fromY: 390, fill, tagText: "A 의 스냅샷 선", request: false, onSee: () => ring(s, 2, true) });
           moveRead(s, { lineId: "snap-A", markerId: "mk-A", lineY: LINE_Y.mid, index: 1, value: 9, at: 2.7, readText: "A 가 읽은 값 · 문장 2", onSee: () => { ring(s, 2, false); ring(s, 1, true); } });
           moveRead(s, { lineId: "snap-A", markerId: "mk-A", lineY: LINE_Y.top, index: 0, value: 8, at: 5.4, readText: "A 가 읽은 값 · 문장 3", onSee: () => { ring(s, 1, false); ring(s, 0, true); } });
         },
       },
       {
-        caption: "B 의 시점선은 처음 놓은 자리에서 10 을 읽는다",
+        caption: "B 의 스냅샷 선은 처음 놓은 자리에서 10 을 읽는다",
         note: "B 는 첫 읽기에서 놓은 선을 그대로 씁니다. 같은 체인인데도 B 는 10 을 읽습니다.",
         enter(s) {
-          placeQuietLine(s, "snap-B", LINE_Y.low, { delay: 0.2, text: "B 의 시점선" });
+          placeQuietLine(s, "snap-B", LINE_Y.low, { delay: 0.2, text: "B 의 스냅샷 선" });
           marker(s, "mk-B", 2, "트랜잭션 B", { delay: 1.1, fill: COLOR.dark });
           send(s, valuePath(2, READ_Y.B), { text: "10", at: 1.5, onArrive: () => { s.set("read-B", { sub: "10" }); ring(s, 2, true, { color: COLOR.body }); } });
         },
       },
       {
         caption: "같은 체인에서 읽은 값이 8 과 10 으로 나란히 남는다",
-        note: "같은 체인에서 A 는 8 을, B 는 10 을 읽었습니다. 격리 수준이 정하는 것은 시점선을 언제 놓느냐입니다.",
+        note: "같은 체인에서 A 는 8 을, B 는 10 을 읽었습니다. 격리 수준이 정하는 것은 스냅샷 선을 언제 놓느냐입니다.",
         enter(s) {
           s.set("read-A", { stroke: COLOR.accent, lw: 2 });
           s.set("read-B", { stroke: COLOR.body, lw: 2 });
@@ -540,7 +540,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
     steps: [
       {
         caption: "C 가 8 로 바꾸고 아직 커밋하지 않았다",
-        note: "나머지 두 격리 수준은 시점선으로 버전을 고르지 않습니다. 확인을 위해, 트랜잭션 C 가 값을 8 로 바꿨지만 아직 커밋하지 않은 체인을 쓰겠습니다.",
+        note: "나머지 두 격리 수준은 스냅샷 선으로 버전을 고르지 않습니다. 확인을 위해, 트랜잭션 C 가 값을 8 로 바꿨지만 아직 커밋하지 않은 체인을 쓰겠습니다.",
         enter(s) {
           readers(s, { subA: "READ UNCOMMITTED", subB: "8 로 변경, 커밋 전", textB: "트랜잭션 C" });
           s.hide("read-B");
@@ -554,12 +554,12 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
           pointer(s, 1);
           ladder(s, [0, 1, 2]);
           readout(s, "read-A", READ_Y.A, "A 가 읽은 값");
-          tag(s, "noLine", 800, 238, "시점선 없음", { fill: COLOR.skeleton, color: COLOR.muted, elevation: 0 });
+          tag(s, "noLine", 800, 238, "스냅샷 선 없음", { fill: COLOR.skeleton, color: COLOR.muted, elevation: 0 });
         },
       },
       {
         caption: "READ UNCOMMITTED 는 커밋 전 카드도 읽는다",
-        note: "READ UNCOMMITTED 는 시점선 없이 체인의 맨 위를 읽습니다. 그래서 커밋되지 않은 8 도 읽히는데, 이렇게 커밋되지 않은 값을 읽는 현상을 dirty read 라고 합니다.",
+        note: "READ UNCOMMITTED 는 스냅샷 선 없이 체인의 맨 위를 읽습니다. 그래서 커밋되지 않은 8 도 읽히는데, 이렇게 커밋되지 않은 값을 읽는 현상을 dirty read 라고 합니다.",
         enter(s) {
           const arrival = send(s, [[330, 460], [RAIL_X, 460], [RAIL_X, centerY(0)], [BRANCH_END, centerY(0)]], { text: "SELECT", at: 0.1 });
           marker(s, "mk-A", 0, "트랜잭션 A", { delay: arrival + 0.2 });
@@ -597,7 +597,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
     { name: "REPEATABLE READ", cells: ["첫 읽기에서 고정", "없음", "없음"] },
     { name: "SERIALIZABLE", cells: ["없음, 읽기에 락", "없음", "없음"] },
   ];
-  const TABLE_COLUMNS = [{ cx: 405, header: "시점선" }, { cx: 575, header: "dirty read" }, { cx: 725, header: "non-repeatable read" }, { cx: 875, header: "phantom" }];
+  const TABLE_COLUMNS = [{ cx: 405, header: "스냅샷 선" }, { cx: 575, header: "dirty read" }, { cx: 725, header: "non-repeatable read" }, { cx: 875, header: "phantom" }];
   const rowTop = (index) => 296 + index * 88;
 
   const lightRow = (s, active) => TABLE_ROWS.forEach((_, index) => s.set(`row-${index}`, index === active ? { stroke: COLOR.accent, lw: 2 } : { stroke: null, lw: 1.5 }));
@@ -618,11 +618,11 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
   defineChapter({
     n: 14,
     eyebrow: EYEBROW,
-    title: "격리 수준은 시점선과 락 범위를 정하는 설정이다",
+    title: "격리 수준은 스냅샷 선과 락 범위를 정하는 설정이다",
     steps: [
       {
         caption: "격리 수준 네 개를 한 표로 묶는다",
-        note: "격리 수준 네 개를 한 표로 묶어 보겠습니다. 표를 채우면서 격리 수준마다 시점선이 언제 정해지는지도 같이 보겠습니다.",
+        note: "격리 수준 네 개를 한 표로 묶어 보겠습니다. 표를 채우면서 격리 수준마다 스냅샷 선이 언제 정해지는지도 같이 보겠습니다.",
         enter(s) {
           label(s, "head-name", { x: 96, y: 268, text: "격리 수준", size: 13, color: COLOR.muted, align: "left" });
           TABLE_COLUMNS.forEach((column, index) => label(s, `head-${index}`, { x: column.cx, y: 268, text: column.header, size: 13, color: COLOR.muted }));
@@ -640,32 +640,32 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         },
       },
       {
-        caption: "READ UNCOMMITTED: 시점선이 없어 커밋 전 값까지 읽는다",
-        note: "READ UNCOMMITTED 는 시점선이 없어서 커밋 전 값까지 읽습니다. 그래서 dirty read 도, non-repeatable read 도 생길 수 있습니다.",
+        caption: "READ UNCOMMITTED: 스냅샷 선이 없어 커밋 전 값까지 읽는다",
+        note: "READ UNCOMMITTED 는 스냅샷 선이 없어서 커밋 전 값까지 읽습니다. 그래서 dirty read 도, non-repeatable read 도 생길 수 있습니다.",
         enter(s) {
           lightRow(s, 0);
           fillRow(s, 0);
-          tag(s, "mini-none", 1270, 308, "시점선 없음", { fill: COLOR.skeleton, color: COLOR.muted, elevation: 0 });
+          tag(s, "mini-none", 1270, 308, "스냅샷 선 없음", { fill: COLOR.skeleton, color: COLOR.muted, elevation: 0 });
           miniRing(s, 0, COLOR.bad);
           setMiniValue(s, "보이는 값 8 (커밋 전)");
         },
       },
       {
-        caption: "READ COMMITTED: 문장마다 시점선이 새로 놓인다",
-        note: "READ COMMITTED 는 문장마다 시점선을 새로 놓습니다. 커밋되지 않은 값은 보이지 않지만, 같은 row 를 다시 읽으면 값이 달라질 수 있습니다.",
+        caption: "READ COMMITTED: 문장마다 스냅샷 선이 새로 놓인다",
+        note: "READ COMMITTED 는 문장마다 스냅샷 선을 새로 놓습니다. 커밋되지 않은 값은 보이지 않지만, 같은 row 를 다시 읽으면 값이 달라질 수 있습니다.",
         enter(s) {
           lightRow(s, 1);
           fillRow(s, 1);
           s.hide("mini-none");
           s.line("mini-line", { x: MINI_LINE.x, y: MINI_LINE.mid, x2: MINI_LINE.x + MINI_LINE.w, y2: MINI_LINE.mid, stroke: COLOR.accent, lw: 2.5, dash: [9, 6], z: 12 }, { delay: 0.2, dur: 0.7 });
           if (!s.instant) s.get("mini-line").x2 = MINI_LINE.x;
-          tag(s, "mini-tag", MINI_LINE.x + MINI_LINE.w + 10 + 33.5, MINI_LINE.mid - 14, "시점선", { fill: COLOR.gapSoft, color: COLOR.accentInk, elevation: 0, z: 13 }, { delay: 0.2, dur: 0.7 });
+          tag(s, "mini-tag", MINI_LINE.x + MINI_LINE.w + 10 + 33.5, MINI_LINE.mid - 14, "스냅샷 선", { fill: COLOR.gapSoft, color: COLOR.accentInk, elevation: 0, z: 13 }, { delay: 0.2, dur: 0.7 });
           miniRing(s, 1);
           setMiniValue(s, "보이는 값 9");
         },
       },
       {
-        caption: "REPEATABLE READ: 첫 읽기에서 놓은 시점선을 끝까지 쓴다",
+        caption: "REPEATABLE READ: 첫 읽기에서 놓은 스냅샷 선을 끝까지 쓴다",
         note: "REPEATABLE READ 는 첫 읽기에서 놓은 선을 끝까지 씁니다. 같은 row 를 다시 읽어도 값이 같습니다.",
         enter(s) {
           lightRow(s, 2);
@@ -677,8 +677,8 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         },
       },
       {
-        caption: "SERIALIZABLE: 시점선 대신 읽기에 락을 건다",
-        note: "SERIALIZABLE 은 시점선 대신 읽기에 락을 겁니다. 표에 적은 값은 표준 SQL 이 말하는 기준을 단순하게 옮긴 것이고, InnoDB 는 보통 이렇게 동작하지만 세부 동작은 다를 수 있습니다.",
+        caption: "SERIALIZABLE: 스냅샷 선 대신 읽기에 락을 건다",
+        note: "SERIALIZABLE 은 스냅샷 선 대신 읽기에 락을 겁니다. 표에 적은 값은 표준 SQL 이 말하는 기준을 단순하게 옮긴 것이고, InnoDB 는 보통 이렇게 동작하지만 세부 동작은 다를 수 있습니다.",
         enter(s) {
           lightRow(s, 3);
           fillRow(s, 3);

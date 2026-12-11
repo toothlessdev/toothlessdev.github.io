@@ -1,5 +1,23 @@
 [
   {
+    "url": "/posts/Backend/innodb-lock-1-version-chain",
+    "frontmatter": {
+      "title": "InnoDB 락 1 - 락과 MVCC",
+      "createdAt": "2026-12-05T00:00:00.000Z",
+      "category": "Backend",
+      "description": "두 트랜잭션이 같은 row 를 건드릴 때의 충돌과, MVCC 가 버전 체인과 스냅샷 선으로 읽기를 푸는 방법을 봅니다"
+    }
+  },
+  {
+    "url": "/posts/Backend/innodb-lock-2-isolation-level",
+    "frontmatter": {
+      "title": "InnoDB 락 2 - 격리 수준",
+      "createdAt": "2026-12-05T00:00:00.000Z",
+      "category": "Backend",
+      "description": "READ COMMITTED 와 REPEATABLE READ 가 스냅샷 선을 어디에 놓는지, 격리 수준이 스냅샷 선과 락 범위를 정하는 설정임을 봅니다"
+    }
+  },
+  {
     "url": "/posts/Infra/how-scheduler-works",
     "frontmatter": {
       "title": "지금이니?! 스케줄러는 어떻게 '그때' 를 아는가?",
