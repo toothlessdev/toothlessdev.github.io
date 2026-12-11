@@ -78,8 +78,8 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         },
       },
       {
-        caption: "일반 SELECT 는 체인을 따라 시점선 아래의 버전을 읽는다",
-        note: "일반 SELECT 는 락을 걸지 않고 이 레코드를 찾아간 뒤, 포인터를 따라 내려가면서 시점선 아래에서 가장 새로 커밋된 버전을 고릅니다. 시점선 이후에 생긴 8 은 이 읽기에게 보이지 않아서 9 를 읽습니다.",
+        caption: "일반 SELECT 는 체인을 따라 스냅샷 선 아래의 버전을 읽는다",
+        note: "일반 SELECT 는 락을 걸지 않고 이 레코드를 찾아간 뒤, 포인터를 따라 내려가면서 스냅샷 선 아래에서 가장 새로 커밋된 버전을 고릅니다. 스냅샷 선 이후에 생긴 8 은 이 읽기에게 보이지 않아서 9 를 읽습니다.",
         enter(s) {
           const target = chainSlot(1, CHAIN);
           snapshotLine(s, "snap", { x: 480, y: 547, w: 380 }, { delay: 0.2 });
@@ -89,7 +89,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
           const arrive = send(s, route, { text: "SELECT", at: 0.8, speed: SELECT_PIECE_SPEED });
           s.after(arrive, () => s.set("v9", { stroke: COLOR.accent, lw: 2.5 }));
           readerMarker(s, "sel-reader", { x: 410, y: target.y + target.h / 2 - 14, text: "일반 SELECT" }, { delay: arrive });
-          card(s, "res1", { x: 1110, y: target.y + target.h / 2 - 48, w: 380, h: 96, text: "읽은 값 9", sub: "시점선 아래에서 가장 새로 커밋된 버전", size: 26, subSize: 14, mono: false }, { delay: arrive });
+          card(s, "res1", { x: 1110, y: target.y + target.h / 2 - 48, w: 380, h: 96, text: "읽은 값 9", sub: "스냅샷 선 아래에서 가장 새로 커밋된 버전", size: 26, subSize: 14, mono: false }, { delay: arrive });
         },
       },
       {
@@ -226,8 +226,8 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
     readerMarker(s, "r3-rr", { x: 839, y: cy - 47, text: "REPEATABLE READ", fill: COLOR.ink, w: 142 }, { delay: 0.2 });
     readerMarker(s, "r3-rc", { x: 843, y: cy + 23, text: "READ COMMITTED", fill: COLOR.accentInk, w: 134 }, { delay: 0.2 });
     s.tween(s.get("r3-rc"), { x: 1123 }, { delay: 2.2, dur: 0.9 });
-    label(s, "r3-rr-note", { x: 1000, y: cy - 35, text: "처음 놓은 시점선을 끝까지 쓴다", size: 13, color: COLOR.muted, weight: 500, align: "left" }, { delay: 2.4 });
-    label(s, "r3-rc-note", { x: 1270, y: cy + 35, text: "문장마다 시점선을 새로 놓는다", size: 13, color: COLOR.muted, weight: 500, align: "left" }, { delay: 3.0 });
+    label(s, "r3-rr-note", { x: 1000, y: cy - 35, text: "처음 놓은 스냅샷 선을 끝까지 쓴다", size: 13, color: COLOR.muted, weight: 500, align: "left" }, { delay: 2.4 });
+    label(s, "r3-rc-note", { x: 1270, y: cy + 35, text: "문장마다 스냅샷 선을 새로 놓는다", size: 13, color: COLOR.muted, weight: 500, align: "left" }, { delay: 3.0 });
   }
 
   function longLockScene(s, cy) {
@@ -306,8 +306,8 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         enter: (s) => enterCheck(s, 2, crossScene),
       },
       {
-        caption: "3. 격리 수준에 따라 시점선과 락 범위가 달라진다",
-        note: "셋째, 격리 수준입니다. 사내 기본은 READ COMMITTED 입니다. 같은 체인을 읽어도 READ COMMITTED 는 문장마다 시점선을 새로 놓고, REPEATABLE READ 는 처음 놓은 시점선을 끝까지 씁니다. 거는 락의 범위도 달라집니다.",
+        caption: "3. 격리 수준에 따라 스냅샷 선과 락 범위가 달라진다",
+        note: "셋째, 격리 수준입니다. 사내 기본은 READ COMMITTED 입니다. 같은 체인을 읽어도 READ COMMITTED 는 문장마다 스냅샷 선을 새로 놓고, REPEATABLE READ 는 처음 놓은 스냅샷 선을 끝까지 씁니다. 거는 락의 범위도 달라집니다.",
         enter: (s) => enterCheck(s, 3, isolationScene),
       },
       {

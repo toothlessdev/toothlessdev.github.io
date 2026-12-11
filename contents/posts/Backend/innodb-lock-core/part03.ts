@@ -23,7 +23,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
   };
 
   /* =====================================================================
-   * 15장: 잠금 읽기는 시점선을 안 쓰고 최신 버전에 락을 건다
+   * 15장: 잠금 읽기는 스냅샷 선을 안 쓰고 최신 버전에 락을 건다
    * ===================================================================== */
 
   const CHAIN_SLOTS = [chainSlot(0), chainSlot(1), chainSlot(2)];
@@ -51,7 +51,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
   const SQL_LOCKING = "SELECT stock FROM stock WHERE id = 1 FOR UPDATE;";
   const CHAIN_DIMMABLE = ["c15-v1", "c15-v2", "c15-ptr0", "c15-ptr1", "c15-snap", "c15-snap-tag", "c15-reader", "c15-ann0"];
 
-  /** 12장 체인 장면과 같은 모양입니다. 맨 위가 최신 버전이고, 시점선은 `10` 카드 바로 위에서 체인을 가릅니다. */
+  /** 12장 체인 장면과 같은 모양입니다. 맨 위가 최신 버전이고, 스냅샷 선은 `10` 카드 바로 위에서 체인을 가릅니다. */
   function buildChain15(s) {
     CHAIN_VERSIONS.forEach((version, index) => versionCard(s, version.id, { ...CHAIN_SLOTS[index], value: version.value, txn: version.txn }));
     chainPointer(s, "c15-ptr0", CHAIN_SLOTS[0], CHAIN_SLOTS[1]);
@@ -69,24 +69,24 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
   defineChapter({
     n: 15,
     eyebrow: "락",
-    title: "잠금 읽기는 시점선을 안 쓰고 최신 버전에 락을 건다",
+    title: "잠금 읽기는 스냅샷 선을 안 쓰고 최신 버전에 락을 건다",
     steps: [
       {
-        caption: "일반 SELECT 는 시점선 아래에서 가장 새로 커밋된 10 을 읽는다",
-        note: "앞에서 본 버전 체인입니다. REPEATABLE READ 트랜잭션은 시점선을 이미 놓았고, 일반 SELECT 는 그 선 아래에서 가장 새로 커밋된 값인 10 을 읽습니다.",
+        caption: "일반 SELECT 는 스냅샷 선 아래에서 가장 새로 커밋된 10 을 읽는다",
+        note: "앞에서 본 버전 체인입니다. REPEATABLE READ 트랜잭션은 스냅샷 선을 이미 놓았고, 일반 SELECT 는 그 선 아래에서 가장 새로 커밋된 값인 10 을 읽습니다.",
         enter(s) {
           buildChain15(s);
           showSession15(s, {});
-          noteCard(s, "c15-ann0", { x: 1040, y: 290, w: 440, h: 96, text: "일반 SELECT", sub: "시점선 아래에서 가장 새로 커밋된 버전을 읽는다" }, { delay: 0.3 });
+          noteCard(s, "c15-ann0", { x: 1040, y: 290, w: 440, h: 96, text: "일반 SELECT", sub: "스냅샷 선 아래에서 가장 새로 커밋된 버전을 읽는다" }, { delay: 0.3 });
           send(s, PLAIN_READ_PATH, { text: "SELECT", at: 0.5, onArrive: () => showSession15(s, { plainResult: 10 }) });
         },
       },
       {
-        caption: "FOR UPDATE 는 시점선을 건너뛰고 가장 최신 버전인 8 을 읽는다",
-        note: "같은 트랜잭션이 FOR UPDATE 를 실행하면 시점선과 상관없이 가장 최근에 커밋된 버전을 읽습니다. 일반 SELECT 가 10 을 봐도 FOR UPDATE 는 최신 값인 8 을 읽습니다. 잠금 읽기는 예전 스냅샷이 아니라 지금 값에 락을 걸기 때문입니다.",
+        caption: "FOR UPDATE 는 스냅샷 선을 건너뛰고 가장 최신 버전인 8 을 읽는다",
+        note: "같은 트랜잭션이 FOR UPDATE 를 실행하면 스냅샷 선과 상관없이 가장 최근에 커밋된 버전을 읽습니다. 일반 SELECT 가 10 을 봐도 FOR UPDATE 는 최신 값인 8 을 읽습니다. 잠금 읽기는 예전 스냅샷이 아니라 지금 값에 락을 걸기 때문입니다.",
         enter(s) {
           showSession15(s, { locking: true, plainResult: 10 });
-          noteCard(s, "c15-ann1", { x: 1040, y: 410, w: 440, h: 96, text: "FOR UPDATE", sub: "시점선을 쓰지 않고 가장 최신 커밋 버전을 읽는다" }, { delay: 0.6 });
+          noteCard(s, "c15-ann1", { x: 1040, y: 410, w: 440, h: 96, text: "FOR UPDATE", sub: "스냅샷 선을 쓰지 않고 가장 최신 커밋 버전을 읽는다" }, { delay: 0.6 });
           s.after(0.5, () => dimIds(s, ["c15-snap", "c15-snap-tag"], 0.25));
           send(s, LOCKING_READ_PATH, {
             text: "FOR UPDATE", at: 0.2, fill: COLOR.lockSoft, color: COLOR.lockInk,
@@ -611,7 +611,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
       },
       {
         caption: "읽기와 쓰기의 충돌은 MVCC 가 맡는다",
-        note: "읽는 쪽에게 어떤 값을 보여 줄지는 버전 체인과 시점선, 즉 MVCC 가 정합니다.",
+        note: "읽는 쪽에게 어떤 값을 보여 줄지는 버전 체인과 스냅샷 선, 즉 MVCC 가 정합니다.",
         enter(s) {
           dimIds(s, RIGHT_BRANCH_IDS);
           growWire(s, "c20-wireToolL", [[CONFLICT_LEFT.x, 470], [TOOL_LEFT.x + TOOL_LEFT.w, 470]], { color: COLOR.faint, head: true });
@@ -638,19 +638,19 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
       },
       {
         caption: "격리 수준은 도구가 아니라 두 도구의 설정이다",
-        note: "격리 수준은 도구가 아니라 두 도구의 설정입니다. 시점선을 언제 놓을지, 락을 어디까지 걸지를 정합니다. 다음에는 이 row 가 실제로 어디에 저장되어 있는지 보겠습니다.",
+        note: "격리 수준은 도구가 아니라 두 도구의 설정입니다. 스냅샷 선을 언제 놓을지, 락을 어디까지 걸지를 정합니다. 다음에는 이 row 가 실제로 어디에 저장되어 있는지 보겠습니다.",
         enter(s) {
           dimIds(s, LEFT_BRANCH_IDS, 1);
-          card(s, "c20-knob", { ...KNOB, text: "격리 수준", sub: "시점선 위치와 락 범위를 정한다", size: 20, subSize: 14, r: 14 }, { dur: 0.4 });
+          card(s, "c20-knob", { ...KNOB, text: "격리 수준", sub: "스냅샷 선 위치와 락 범위를 정한다", size: 20, subSize: 14, r: 14 }, { dur: 0.4 });
           s.box("c20-knobDial", { x: KNOB.x + 22, y: KNOB_MID_Y - 22, w: 44, h: 44, r: 22, fill: COLOR.white, stroke: COLOR.ink, lw: 2, z: 8 }, { dur: 0.4 });
           s.line("c20-knobHand", { x: KNOB.x + 44, y: KNOB_MID_Y, x2: KNOB.x + 54, y2: KNOB_MID_Y - 14, stroke: COLOR.ink, lw: 3, z: 9 }, { dur: 0.4 });
           const leftPath = elbow([KNOB.x, KNOB_MID_Y], [TOOL_LEFT.x + TOOL_LEFT.w / 2, TOOL_LEFT.y + TOOL_LEFT.h], "hv");
           const rightPath = elbow([KNOB.x + KNOB.w, KNOB_MID_Y], [TOOL_RIGHT.x + TOOL_RIGHT.w / 2, TOOL_RIGHT.y + TOOL_RIGHT.h], "hv");
           growWire(s, "c20-wireKnobL", leftPath, { color: COLOR.faint, head: true }, { delay: 0.3 });
           growWire(s, "c20-wireKnobR", rightPath, { color: COLOR.faint, head: true }, { delay: 0.3 });
-          pill(s, "c20-knobTagL", { x: 330, y: KNOB_MID_Y - 14, text: "시점선 위치", mono: false, size: 14, fill: COLOR.gapSoft, color: COLOR.accentInk, elevation: 0 }, { delay: 0.9 });
+          pill(s, "c20-knobTagL", { x: 330, y: KNOB_MID_Y - 14, text: "스냅샷 선 위치", mono: false, size: 14, fill: COLOR.gapSoft, color: COLOR.accentInk, elevation: 0 }, { delay: 0.9 });
           pill(s, "c20-knobTagR", { x: 1160, y: KNOB_MID_Y - 14, text: "락 범위", mono: false, size: 14, fill: COLOR.lockSoft, color: COLOR.lockInk, elevation: 0 }, { delay: 0.9 });
-          send(s, leftPath, { text: "시점선", mono: false, at: 0.5, fill: COLOR.gapSoft, color: COLOR.accentInk });
+          send(s, leftPath, { text: "스냅샷 선", mono: false, at: 0.5, fill: COLOR.gapSoft, color: COLOR.accentInk });
           send(s, rightPath, { text: "락", mono: false, at: 0.5, fill: COLOR.lockSoft, color: COLOR.lockInk });
           buildRowCard(s);
         },

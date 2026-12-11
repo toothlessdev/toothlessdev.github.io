@@ -263,7 +263,7 @@ function sqlBlock(s, id, { x, y, w, source, size = 20, hl = null, z = 8, pad = 1
   return s.box(id, { kind: "code", x, y, w, h, r: 12, fill: COLOR.dark, elevation: 1, lines, size, hl, pad, z }, options);
 }
 
-/* ---------- 버전 체인 배치와 시점선 ---------- */
+/* ---------- 버전 체인 배치와 스냅샷 선 ---------- */
 
 /** 체인에서 index 번째 버전 카드 자리입니다. 0 이 맨 위(가장 최근 버전)이고 아래로 pitch 만큼 내려갑니다. */
 function chainSlot(index, { x = 600, y = 250, w = 250, h = 58, pitch = 96 } = {}) {
@@ -274,7 +274,7 @@ function chainSlot(index, { x = 600, y = 250, w = 250, h = 58, pitch = 96 } = {}
  * 체인을 가로로 가르는 점선입니다. 선 위쪽(최근)은 안 보이고 아래쪽에서 가장 새로 커밋된 버전이 보입니다.
  * x, y 는 왼쪽 끝이고 w 는 길이입니다. id 로 선을, `${id}-tag` 로 오른쪽 끝 이름표를 만듭니다. 움직일 때는 moveSnapshotLine 을 씁니다.
  */
-function snapshotLine(s, id, { x, y, w = 560, text = "시점선" }, options) {
+function snapshotLine(s, id, { x, y, w = 560, text = "스냅샷 선" }, options) {
   s.line(id, { x, y, x2: x + w, y2: y, stroke: COLOR.accent, lw: 2.5, dash: [9, 6], z: 12 }, options);
   pill(s, `${id}-tag`, { x: x + w + 10, y: y - 14, text, mono: false, size: 13, h: 28, fill: COLOR.gapSoft, color: COLOR.accentInk, elevation: 0, z: 13 }, options);
 }

@@ -2,7 +2,7 @@
 title: InnoDB 락 1 - 락과 MVCC
 createdAt: 2026-12-05
 category: Backend
-description: 두 트랜잭션이 같은 row 를 건드릴 때의 충돌과, MVCC 가 버전 체인과 시점선으로 읽기를 푸는 방법을 봅니다
+description: 두 트랜잭션이 같은 row 를 건드릴 때의 충돌과, MVCC 가 버전 체인과 스냅샷 선으로 읽기를 푸는 방법을 봅니다
 comment: true
 head:
     - - meta
