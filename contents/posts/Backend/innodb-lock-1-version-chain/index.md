@@ -21,7 +21,7 @@ import Ch08SelectPicksVersion from "./Ch08SelectPicksVersion.vue";
 import Ch09SnapshotLinePosition from "./Ch09SnapshotLinePosition.vue";
 </script>
 
-관계형 데이터베이스에서 Lock 과 MVCC 는 둘 다 동시성 제어를 위해 사용되는 기술이지만, 서로 다른 문제를 해결합니다.
+관계형 데이터베이스에서 Lock 과 MVCC 는 같은 목표 (동시성 제어) 를 위해 서로 다른 방식으로 접근합니다. 락은 기다리게 해서, MVCC 는 버전을 나눠서 충돌을 피합니다.
 
 이번 시리즈에서는 InnoDB (MySQL) 을 기준으로 MVCC 와 Lock 이 어떤 문제를 해결하기 위해 나왔는지 살펴보고<br/>
 MVCC 가 각 격리 수준별로 어떤 방식으로 동시성을 제어하는지 먼저 알아봅니다.
