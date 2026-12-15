@@ -18,7 +18,8 @@ export const CHAPTER_TOTAL = Math.max(...DECK_STEPS.map((step) => step.chapter))
 
 export function stepsForChapter(chapter) {
   let startChapter = chapter;
-  while (startChapter > 1 && (CHAPTER_KEEP[startChapter] || []).length > 0) startChapter -= 1;
+  // 합쳐서 번호가 비어 있는 장(예: 23)은 건너뛰고 이어서 거슬러 올라갑니다.
+  while (startChapter > 1 && (CHAPTER_KEEP[startChapter] === undefined || CHAPTER_KEEP[startChapter].length > 0)) startChapter -= 1;
   const from = DECK_STEPS.findIndex((step) => step.chapter === startChapter);
   const first = DECK_STEPS.findIndex((step) => step.chapter === chapter);
   const last = DECK_STEPS.map((step) => step.chapter).lastIndexOf(chapter);

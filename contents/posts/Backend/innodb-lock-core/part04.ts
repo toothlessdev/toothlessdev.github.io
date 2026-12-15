@@ -93,12 +93,16 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
     return drawTree(s, "pk", { x: box.x, y: box.y, w: box.w, levels: [[node]], nodeH: box.h, levelGap: 110, cellW: 84, delay });
   }
 
+  const ENTRY = { x: 620, y: 520, w: 880, h: 140 };
+  const ENTRY_COLUMNS = ["id", "token_key", "expires_at", "memo"];
+
+
   /* ---------- 21장: 페이지 모핑. row 상자가 PRIMARY 리프의 한 칸이 되고 트리가 자란다 ---------- */
 
   defineChapter({
     n: 21,
     eyebrow: EYEBROW,
-    title: "그 row 는 트리의 맨 아래 항목으로 저장돼 있다",
+    title: "row 는 트리의 리프 항목으로 저장되고, 루트에서 내려가 찾는다",
     keep: ["row", "rowTitle", "rowValue"],
     steps: [
       {
@@ -147,22 +151,11 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
           drawTokenTrees(s, { only: ["pk"] });
         },
       },
-    ],
-  });
-
-  /* ---------- 22장: 루트에서 리프로 내려가 찾는다 ---------- */
-
-  defineChapter({
-    n: 22,
-    eyebrow: EYEBROW,
-    title: "값은 루트에서 리프로 내려가며 찾는다",
-    keep: ["pk-*"],
-    steps: [
       {
         caption: "id = 3 인 row 를 찾는 쿼리가 이 트리를 어떻게 타는지 봅니다",
         note: "이제 id 가 3 인 row 를 찾는 쿼리가 이 트리를 어떻게 타는지 보겠습니다.",
         enter(s) {
-          drawTokenTrees(s, { only: ["pk"] });
+          s.clear(["pk-*"], { dur: 0.35 });
           queryCard(s, "q-pk", "pk", "WHERE id = 3");
         },
       },
@@ -214,24 +207,11 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
           send(s, linkPath, { at: arrival + 0.4, fill: COLOR.accent, size: 14 });
         },
       },
-    ],
-  });
-
-  /* ---------- 23장: 클러스터드 인덱스의 리프에는 row 전체가 있다 ---------- */
-
-  const ENTRY = { x: 620, y: 520, w: 880, h: 140 };
-  const ENTRY_COLUMNS = ["id", "token_key", "expires_at", "memo"];
-
-  defineChapter({
-    n: 23,
-    eyebrow: EYEBROW,
-    title: "클러스터드 인덱스의 리프에는 row 전체가 들어 있다",
-    keep: ["pk-*"],
-    steps: [
       {
         caption: "PK 트리의 리프 항목 하나를 열어 봅니다",
         note: "PK 로 만든 이 트리를 클러스터드 인덱스라고 합니다. 리프에 무엇이 들어 있는지 항목 하나를 열어 보겠습니다.",
         enter(s) {
+          s.clear(["pk-*"], { dur: 0.35 });
           drawTokenTrees(s, { only: ["pk"] });
         },
       },

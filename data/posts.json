@@ -1,20 +1,47 @@
 [
   {
-    "url": "/posts/Backend/innodb-lock-1-version-chain",
+    "url": "/posts/Backend/innodb-lock-2-locking-read",
     "frontmatter": {
-      "title": "InnoDB 락 1 - 락과 MVCC",
+      "title": "InnoDB 락 2 - 락을 걸고 읽으면 벌어지는 일 (FOR UPDATE, 공유락과 배타락)",
       "createdAt": "2026-12-05T00:00:00.000Z",
       "category": "Backend",
-      "description": "두 트랜잭션이 같은 row 를 건드릴 때의 충돌과, MVCC 가 버전 체인과 스냅샷 선으로 읽기를 푸는 방법을 봅니다"
+      "description": "잠금 읽기와 공유, 배타 락의 동작, 락이 풀리는 시점과 충돌을 확인하는 도구를 봅니다"
     }
   },
   {
-    "url": "/posts/Backend/innodb-lock-2-isolation-level",
+    "url": "/posts/Backend/innodb-lock-1-version-chain",
     "frontmatter": {
-      "title": "InnoDB 락 2 - 격리 수준",
+      "title": "InnoDB 락 1 - 락 vs MVCC, 그리고 둘의 경계를 정하는 격리 수준",
       "createdAt": "2026-12-05T00:00:00.000Z",
       "category": "Backend",
-      "description": "READ COMMITTED 와 REPEATABLE READ 가 스냅샷 선을 어디에 놓는지, 격리 수준이 스냅샷 선과 락 범위를 정하는 설정임을 봅니다"
+      "description": "두 트랜잭션이 같은 row 를 건드릴 때의 충돌과, MVCC 가 버전 체인과 스냅샷 선으로 읽기를 푸는 방법, 격리 수준이 스냅샷 선을 어디에 놓는지 봅니다"
+    }
+  },
+  {
+    "url": "/posts/Backend/innodb-lock-4-job-queue",
+    "frontmatter": {
+      "title": "InnoDB 락 4 - 작업 큐",
+      "createdAt": "2026-12-05T00:00:00.000Z",
+      "category": "Backend",
+      "description": "SKIP LOCKED 로 서버 여러 대가 작업을 나눠 가지는 방법과 lease, 버전 번호로 늦게 온 완료 기록을 거르는 방법을 봅니다"
+    }
+  },
+  {
+    "url": "/posts/Backend/innodb-lock-5-deadlock",
+    "frontmatter": {
+      "title": "InnoDB 락 5 - 데드락",
+      "createdAt": "2026-12-05T00:00:00.000Z",
+      "category": "Backend",
+      "description": "락 순서가 엇갈려 생기는 데드락과 기록 읽는 법, 롤백과 재시도, 같은 순서로 잠그는 해결까지 정리합니다"
+    }
+  },
+  {
+    "url": "/posts/Backend/innodb-lock-3-index-record-lock",
+    "frontmatter": {
+      "title": "InnoDB 락 3 - B+Tree 와 인덱스 레코드 락",
+      "createdAt": "2026-12-05T00:00:00.000Z",
+      "category": "Backend",
+      "description": "클러스터드, 세컨더리 인덱스의 B+Tree 구조와 락이 인덱스 레코드에 걸린다는 것, Record, Gap, Next-Key Lock, 범위 조건과 격리 수준별 락 범위를 봅니다"
     }
   },
   {
