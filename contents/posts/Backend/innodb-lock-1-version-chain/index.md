@@ -1,6 +1,6 @@
 ---
-title: InnoDB 락 1 - 락 vs MVCC, 그리고 둘의 경계를 정하는 격리 수준
-createdAt: 2026-12-05
+title: InnoDB 락과 MVCC 1 - 락 vs MVCC, 그리고 둘의 경계를 정하는 격리 수준
+createdAt: 2026-12-12
 category: Backend
 description: 두 트랜잭션이 같은 row 를 건드릴 때의 충돌과, MVCC 가 버전 체인과 스냅샷 선으로 읽기를 푸는 방법, 격리 수준이 스냅샷 선을 어디에 놓는지 봅니다
 comment: true
@@ -25,6 +25,16 @@ import Ch12TwoReadersTwoVersions from "./Ch12TwoReadersTwoVersions.vue";
 import Ch13SerializableAndReadUncommitted from "./Ch13SerializableAndReadUncommitted.vue";
 import Ch14IsolationLevelKnobs from "./Ch14IsolationLevelKnobs.vue";
 </script>
+
+:::info 🎬 InnoDB 락과 MVCC 시리즈
+
+1. **락 vs MVCC, 그리고 둘의 경계를 정하는 격리 수준**
+2. [락을 걸고 읽으면 벌어지는 일 (FOR UPDATE, 공유락과 배타락)](../innodb-lock-2-locking-read/index.md)
+3. [B+Tree 와 인덱스 레코드 락](../innodb-lock-3-index-record-lock/index.md)
+4. [DB를 활용한 작업 큐와 SKIP LOCKED](../innodb-lock-4-job-queue/index.md)
+5. [B+Tree 인덱스의 락 순서에 의해 발생하는 데드락](../innodb-lock-5-deadlock/index.md)
+
+:::
 
 관계형 데이터베이스에서 Lock 과 MVCC 는 같은 목표 (동시성 제어) 를 위해 서로 다른 방식으로 접근합니다. 락은 기다리게 해서, MVCC 는 버전을 나눠서 충돌을 피합니다.
 
