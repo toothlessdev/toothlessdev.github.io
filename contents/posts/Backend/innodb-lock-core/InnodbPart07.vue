@@ -1,6 +1,7 @@
+<script lang="ts">
 // @ts-nocheck
 /** 파트 9~11: 작업 큐, 데드락, 해결 (40~49장) */
-import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildSteps, isHangul, textWidth, card, pill, label, skeleton, lockIcon, elbow, wire, growWire, send, drawTree, treeCell, versionCard, chainPointer, SQL_COLOR, SQL_KEYWORDS, highlightSql, sqlBlock, chainSlot, snapshotLine, moveSnapshotLine, readerMarker, ROW_SCENE, ROW_ANCHOR, buildBase, setRowValue, buildLocals, readPath, writePath, TOKEN_ROWS, TOKEN_TREE_FRAME, tokenTreeLevels, drawTokenTrees, tokenEntry, lockAt, leafLine, CHAPTER_KEEP } from "./shared";
+import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildSteps, isHangul, textWidth, card, pill, label, skeleton, lockIcon, elbow, wire, growWire, send, drawTree, treeCell, versionCard, chainPointer, SQL_COLOR, SQL_KEYWORDS, highlightSql, sqlBlock, chainSlot, snapshotLine, moveSnapshotLine, readerMarker, ROW_SCENE, ROW_ANCHOR, buildBase, setRowValue, buildLocals, readPath, writePath, TOKEN_ROWS, TOKEN_TREE_FRAME, tokenTreeLevels, drawTokenTrees, tokenEntry, lockAt, leafLine, CHAPTER_KEEP } from "./InnodbShared.vue";
 
 (() => {
   const TREE_KEEP = ["pk-*", "uk-*", "ex-*"];
@@ -79,7 +80,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
   const RED_BOX_STYLE = { r: 12, fill: null, stroke: COLOR.bad, lw: 2.5, dash: [7, 5], z: 22 };
 
   function boxAroundRecords(s, layouts, bottomY, options) {
-    ["pk", "uk"].forEach((name) => {
+    ["pk", "ex"].forEach((name) => {
       const cell = tokenEntry(layouts, name, 1);
       s.box(`redBox-${name}`, { ...RED_BOX_STYLE, x: cell.x - 6, y: cell.y - 6, w: cell.w + 12, h: bottomY - (cell.y - 6) }, options);
     });
@@ -88,10 +89,10 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
   /* ---------- 사이클을 이루는 락 네 개 (44, 46장) ---------- */
 
   const RING = {
-    Lb: { name: "pk", row: "top", owner: "batch", order: 2, held: true },
-    La: { name: "uk", row: "bottom", owner: "api", order: 1, held: true },
-    Wa: { name: "pk", row: "bottom", owner: "api", order: 2, held: false },
-    Wb: { name: "uk", row: "top", owner: "batch", order: 3, held: false },
+    Lb: { name: "ex", row: "top", owner: "batch", order: 1, held: true },
+    La: { name: "pk", row: "bottom", owner: "api", order: 2, held: true },
+    Wa: { name: "ex", row: "bottom", owner: "api", order: 3, held: false },
+    Wb: { name: "pk", row: "top", owner: "batch", order: 2, held: false },
   };
 
   function ringPoint(layouts, key) {
@@ -114,18 +115,19 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
   }
 
   function ringLine(layouts, kind) {
-    const pk = ringPoint(layouts, "Lb");
-    const uk = ringPoint(layouts, "Wb");
-    const bottom = ringPoint(layouts, "La");
-    if (kind === "batchLink") return [[pk.x + 20, pk.y - 2], [uk.x - 20, uk.y - 2]];
-    if (kind === "apiLink") return [[bottom.x - 20, bottom.y - 2], [pk.x + 20, bottom.y - 2]];
-    if (kind === "waitA") return [[pk.x, bottom.y - 20], [pk.x, pk.y + 18]];
-    return [[uk.x, uk.y + 17], [uk.x, bottom.y - 22]];
+    const heldIdx = ringPoint(layouts, "Lb");
+    const waitPk = ringPoint(layouts, "Wb");
+    const heldPk = ringPoint(layouts, "La");
+    const waitIdx = ringPoint(layouts, "Wa");
+    if (kind === "batchLink") return [[heldIdx.x - 20, heldIdx.y - 2], [waitPk.x + 20, waitPk.y - 2]];
+    if (kind === "apiLink") return [[heldPk.x + 20, heldPk.y - 2], [waitIdx.x - 20, heldPk.y - 2]];
+    if (kind === "waitA") return [[waitIdx.x, waitIdx.y - 20], [waitIdx.x, heldIdx.y + 18]];
+    return [[waitPk.x, waitPk.y + 17], [waitPk.x, heldPk.y - 22]];
   }
 
   const ringCorePoint = (layouts) => {
-    const left = ringPoint(layouts, "Lb");
-    const right = ringPoint(layouts, "La");
+    const left = ringPoint(layouts, "Wb");
+    const right = ringPoint(layouts, "Wa");
     return { cx: (left.x + right.x) / 2, y: (left.y + right.y) / 2 };
   };
 
@@ -145,14 +147,14 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
 
   function focusRecords(s, layouts) {
     const pk = tokenEntry(layouts, "pk", 1);
-    const uk = tokenEntry(layouts, "uk", 1);
+    const ex = tokenEntry(layouts, "ex", 1);
     const left = pk.cx - 76;
-    const ukLeft = uk.cx - 76;
+    const exLeft = ex.cx - 76;
     const top = pk.y - 6;
     const height = ringPoint(layouts, "La").y + 22 - top;
-    dimTree(s, "ex");
+    dimTree(s, "uk");
     s.box("redBox-pk", { ...RED_BOX_STYLE, x: left, y: top, w: pk.x + pk.w + 6 - left, h: height }, { dur: 0.6 });
-    s.box("redBox-uk", { ...RED_BOX_STYLE, x: ukLeft, y: top, w: uk.x + uk.w + 6 - ukLeft, h: height }, { dur: 0.6 });
+    s.box("redBox-ex", { ...RED_BOX_STYLE, x: exLeft, y: top, w: ex.x + ex.w + 6 - exLeft, h: height }, { dur: 0.6 });
   }
 
   /* ---------- 40~42장: 작업 큐와 lease ---------- */
@@ -464,37 +466,35 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
     title: "두 쿼리는 같은 두 레코드를 반대 순서로 잠근다",
     steps: [
       {
-        caption: "token 테이블에는 인덱스가 셋 있고 두 쿼리가 같은 row 를 건드린다",
-        note: "이제 데드락을 보겠습니다. 데드락은 두 트랜잭션이 서로 상대가 쥔 락을 기다려서 어느 쪽도 끝나지 않는 상태입니다. 같은 token 테이블을 건드리는 정리 배치와 갱신 API 가 락을 어떤 순서로 잡는지부터 보겠습니다.",
+        caption: "orders 테이블에는 인덱스가 셋 있고 두 쿼리가 같은 row 를 건드린다",
+        note: "이제 데드락을 보겠습니다. 데드락은 두 트랜잭션이 서로 상대가 쥔 락을 기다려서 어느 쪽도 끝나지 않는 상태입니다. 같은 orders 테이블을 건드리는 구매확정 배치와 반품 신청 API 가 락을 어떤 순서로 잡는지부터 보겠습니다.",
         enter(s) {
-          s.world.layouts = drawTokenTrees(s);
-          pathLegend(s, "d43-legend-batch", { x: 80, color: BATCH_COLOR, title: "정리 배치", sub: "expires_at 으로 찾아서 DELETE" }, { delay: 0.9 });
-          pathLegend(s, "d43-legend-api", { x: 830, color: API_COLOR, title: "갱신 API", sub: "token_key 로 찾아서 UPDATE" }, { delay: 1.0 });
+          s.world.layouts = drawTokenTrees(s, { table: "order" });
+          pathLegend(s, "d43-legend-batch", { x: 80, color: BATCH_COLOR, title: "구매확정 배치", sub: "status, delivered_at 으로 찾아서 UPDATE" }, { delay: 0.9 });
+          pathLegend(s, "d43-legend-api", { x: 830, color: API_COLOR, title: "반품 신청 API", sub: "order_no 로 찾아서 UPDATE" }, { delay: 1.0 });
         },
       },
       {
-        caption: "정리 배치는 idx_expires_at, PRIMARY, uk_token_key 순서로 잠근다",
-        note: "정리 배치는 expires_at 으로 찾기 때문에 idx_expires_at 에서 시작해 PRIMARY 로 내려갑니다. DELETE 는 그 row 의 uk_token_key 레코드도 지워야 하므로, 마지막에 그 레코드까지 잠급니다.",
+        caption: "구매확정 배치는 idx_status_delivered_at, PRIMARY 순서로 잠근다",
+        note: "구매확정 배치는 status 와 delivered_at 으로 찾기 때문에 idx_status_delivered_at 에서 시작해 PRIMARY 로 내려갑니다. UPDATE 는 status 만 바꾸고 order_no 는 건드리지 않으므로, uk_order_no 는 잠그지 않습니다.",
         enter(s) {
           const { layouts } = s.world;
           const routes = tokenRoutes(layouts);
           const style = { color: BATCH_COLOR, lw: 3.5 };
-          centerPill(s, "d43-note", { cx: 800, y: 210, h: 30, text: "정리 배치: idx_expires_at → PRIMARY → uk_token_key", size: 14, fill: COLOR.dark, color: COLOR.white, elevation: 1 }, { delay: 0 });
+          centerPill(s, "d43-note", { cx: 800, y: 210, h: 30, text: "구매확정 배치: idx_status_delivered_at → PRIMARY", size: 14, fill: COLOR.dark, color: COLOR.white, elevation: 1 }, { delay: 0 });
           tokenLock(s, "d43-batch-lock1", layouts, "ex", "batch", 1, { delay: 0.1 });
           const first = travel(s, "d43-batch-seg1", routes.batchExToPk, style, { at: 0.4, text: "배치", speed: 900 });
           tokenLock(s, "d43-batch-lock2", layouts, "pk", "batch", 2, { delay: first });
-          const second = travel(s, "d43-batch-seg2", routes.batchPkToUk, style, { at: first + 0.2, text: "배치", speed: 900 });
-          tokenLock(s, "d43-batch-lock3", layouts, "uk", "batch", 3, { delay: second });
         },
       },
       {
-        caption: "갱신 API 는 uk_token_key, PRIMARY, idx_expires_at 순서로 잠근다",
-        note: "갱신 API 는 token_key 로 찾으므로 uk_token_key 에서 시작하고 이어서 PRIMARY 를 잠급니다. expires_at 도 바꾸기 때문에 마지막에 idx_expires_at 레코드까지 잠급니다.",
+        caption: "반품 신청 API 는 uk_order_no, PRIMARY, idx_status_delivered_at 순서로 잠근다",
+        note: "반품 신청 API 는 order_no 로 찾으므로 uk_order_no 에서 시작하고 이어서 PRIMARY 를 잠급니다. status 도 바꾸기 때문에 마지막에 idx_status_delivered_at 레코드까지 잠급니다.",
         enter(s) {
           const { layouts } = s.world;
           const routes = tokenRoutes(layouts);
           const style = { color: API_COLOR, lw: 3.5 };
-          centerPill(s, "d43-note", { cx: 800, y: 210, h: 30, text: "갱신 API: uk_token_key → PRIMARY → idx_expires_at", size: 14, fill: COLOR.dark, color: COLOR.white, elevation: 1 }, { dur: 0 });
+          centerPill(s, "d43-note", { cx: 800, y: 210, h: 30, text: "반품 신청 API: uk_order_no → PRIMARY → idx_status_delivered_at", size: 14, fill: COLOR.dark, color: COLOR.white, elevation: 1 }, { dur: 0 });
           tokenLock(s, "d43-api-lock1", layouts, "uk", "api", 1, { delay: 0.1 });
           const first = travel(s, "d43-api-seg1", routes.apiUkToPk, style, { at: 0.4, text: "API", fill: COLOR.accentInk, speed: 900 });
           tokenLock(s, "d43-api-lock2", layouts, "pk", "api", 2, { delay: first });
@@ -503,8 +503,8 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         },
       },
       {
-        caption: "PRIMARY 와 uk_token_key 를 서로 반대로 잠근다",
-        note: "같은 row 의 PRIMARY 레코드와 uk_token_key 레코드를 한쪽은 PRIMARY 부터, 다른 쪽은 uk_token_key 부터 잠급니다. 순서가 반대입니다. 이 엇갈림은 격리 수준과 상관없이 생깁니다.",
+        caption: "PRIMARY 와 idx_status_delivered_at 을 서로 반대로 잠근다",
+        note: "같은 row 의 PRIMARY 레코드와 idx_status_delivered_at 레코드를 한쪽은 idx_status_delivered_at 부터, 다른 쪽은 PRIMARY 부터 잠급니다. 순서가 반대입니다. 이 엇갈림은 격리 수준과 상관없이 생깁니다.",
         enter(s) {
           const { layouts } = s.world;
           centerPill(s, "d43-note", { cx: 800, y: 210, h: 30, text: "같은 두 레코드를 반대 순서로 잠근다", mono: false, size: 15, fill: COLOR.badSoft, color: COLOR.bad, elevation: 0 }, { dur: 0 });
@@ -522,15 +522,15 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
     steps: [
       {
         caption: "엇갈리는 두 레코드만 남기고 본다",
-        note: "엇갈리는 두 레코드만 보겠습니다. 같은 row 의 PRIMARY 1번 레코드와 uk_token_key 의 k1 레코드입니다.",
+        note: "엇갈리는 두 레코드만 보겠습니다. 같은 row 의 PRIMARY 1번 레코드와 idx_status_delivered_at 의 1번 주문 레코드입니다.",
         enter(s) {
-          s.world.layouts = drawTokenTrees(s);
+          s.world.layouts = drawTokenTrees(s, { table: "order" });
           focusRecords(s, s.world.layouts);
         },
       },
       {
-        caption: "배치가 PRIMARY 1번을 잠근다",
-        note: "먼저 배치가 PRIMARY 의 1번 레코드를 잠급니다.",
+        caption: "배치가 idx_status_delivered_at 의 1번 주문을 잠근다",
+        note: "먼저 배치가 idx_status_delivered_at 에서 1번 주문의 레코드를 잠급니다.",
         enter(s) {
           const { layouts } = s.world;
           focusRecords(s, layouts);
@@ -538,8 +538,8 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         },
       },
       {
-        caption: "API 가 uk_token_key k1 을 잠근다",
-        note: "그 사이 API 가 uk_token_key 의 k1 레코드를 잠급니다.",
+        caption: "API 가 PRIMARY 1번을 잠근다",
+        note: "그 사이 API 가 uk_order_no 에서 o1 을 찾아 PRIMARY 의 1번 레코드를 잠급니다.",
         enter(s) {
           const { layouts } = s.world;
           focusRecords(s, layouts);
@@ -548,8 +548,8 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         },
       },
       {
-        caption: "API 가 PRIMARY 1번을 요청해 기다린다: 여기까지는 줄을 선 것",
-        note: "API 가 이어서 PRIMARY 의 1번을 잠그려고 하지만 배치가 쥐고 있어서 기다립니다. 여기까지는 줄을 선 것이어서, 배치가 끝나면 풀립니다.",
+        caption: "API 가 idx_status_delivered_at 을 요청해 기다린다: 여기까지는 줄을 선 것",
+        note: "API 는 status 를 바꾸려고 이어서 idx_status_delivered_at 의 1번 주문 레코드를 잠그려고 하지만 배치가 쥐고 있어서 기다립니다. 여기까지는 줄을 선 것이어서, 배치가 끝나면 풀립니다.",
         enter(s) {
           const { layouts } = s.world;
           focusRecords(s, layouts);
@@ -562,8 +562,8 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         },
       },
       {
-        caption: "배치가 uk_token_key k1 을 요청하면 한 바퀴가 닫힌다",
-        note: "이번에는 배치가 uk_token_key 의 k1 을 잠그려고 하는데 API 가 쥐고 있습니다. 두 번째 기다림이 생기는 순간 한 바퀴가 완성됩니다. 서로 상대가 끝나기를 기다리므로 어느 쪽도 끝나지 않습니다.",
+        caption: "배치가 PRIMARY 1번을 요청하면 한 바퀴가 닫힌다",
+        note: "이번에는 배치가 PRIMARY 의 1번 레코드를 잠그려고 하는데 API 가 쥐고 있습니다. 두 번째 기다림이 생기는 순간 한 바퀴가 완성됩니다. 서로 상대가 끝나기를 기다리므로 어느 쪽도 끝나지 않습니다.",
         enter(s) {
           const { layouts } = s.world;
           focusRecords(s, layouts);
@@ -581,7 +581,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
 
   /* ---------- 45장: SHOW ENGINE INNODB STATUS ---------- */
 
-  const DEADLOCK_CODE = { x: 60, y: 225, w: 790, size: 15, pad: 18 };
+  const DEADLOCK_CODE = { x: 60, y: 225, w: 850, size: 15, pad: 18 };
   const codeLineY = (index) => DEADLOCK_CODE.y + DEADLOCK_CODE.pad + DEADLOCK_CODE.size * 1.55 * (index + 0.5);
 
   function deadlockLines() {
@@ -593,31 +593,31 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
     return [
       [["LATEST DETECTED DEADLOCK", SQL_COLOR.keyword]],
       heading("*** (1) TRANSACTION:"),
-      highlightSql("DELETE FROM token WHERE expires_at < 250")[0],
+      highlightSql("UPDATE orders SET status = 'CONFIRMED' WHERE status = 'DELIVERED' AND delivered_at < 250")[0],
       heading("*** (1) HOLDS THE LOCK(S):"),
-      lockLine("PRIMARY", false),
+      lockLine("idx_status_delivered_at", false),
       heading("*** (1) WAITING FOR THIS LOCK TO BE GRANTED:"),
-      lockLine("uk_token_key", true),
-      heading("*** (2) TRANSACTION:"),
-      highlightSql("UPDATE token SET expires_at = 500 WHERE token_key = 'k1'")[0],
-      heading("*** (2) HOLDS THE LOCK(S):"),
-      lockLine("uk_token_key", false),
-      heading("*** (2) WAITING FOR THIS LOCK TO BE GRANTED:"),
       lockLine("PRIMARY", true),
+      heading("*** (2) TRANSACTION:"),
+      highlightSql("UPDATE orders SET status = 'RETURNING' WHERE order_no = 'o1'")[0],
+      heading("*** (2) HOLDS THE LOCK(S):"),
+      lockLine("PRIMARY", false),
+      heading("*** (2) WAITING FOR THIS LOCK TO BE GRANTED:"),
+      lockLine("idx_status_delivered_at", true),
       [["*** WE ROLL BACK TRANSACTION (2)", SQL_COLOR.number]],
     ];
   }
 
-  const MINI = { cardX: 930, cardW: 250, pkY: 262, ukY: 462, cardH: 74, batchX: 1300, apiX: 1430, headBatchY: 232, headApiY: 578 };
+  const MINI = { cardX: 940, cardW: 250, pkY: 262, ukY: 462, cardH: 74, batchX: 1300, apiX: 1430, headBatchY: 232, headApiY: 578 };
   const MINI_ROW = { pk: MINI.pkY + MINI.cardH / 2, uk: MINI.ukY + MINI.cardH / 2 };
   const MINI_IDS = ["mini-pk", "mini-uk", "mini-Lb", "mini-Wa", "mini-Wb", "mini-La", "mini-linkBatch", "mini-linkApi", "mini-waitA", "mini-waitB", "mini-hdrBatch", "mini-hdrApi", "mini-hairPk", "mini-hairUk"];
   const CODE_RIGHT = DEADLOCK_CODE.x + DEADLOCK_CODE.w;
   const MINI_CONNECTORS = ["c45-batchHdr", "c45-apiHdr", "c45-holdPk", "c45-holdUk", "c45-waitUk", "c45-waitPk", "c45-roll"];
 
   function drawMiniRing(s, options) {
-    const lockSpec = { Lb: [MINI.batchX, MINI_ROW.pk, true, "2"], Wa: [MINI.apiX, MINI_ROW.pk, false, "2"], Wb: [MINI.batchX, MINI_ROW.uk, false, "3"], La: [MINI.apiX, MINI_ROW.uk, true, "1"] };
-    card(s, "mini-pk", { x: MINI.cardX, y: MINI.pkY, w: MINI.cardW, h: MINI.cardH, text: "PRIMARY", sub: "id 1", size: 18, subSize: 14, mono: true, r: 12 }, options);
-    card(s, "mini-uk", { x: MINI.cardX, y: MINI.ukY, w: MINI.cardW, h: MINI.cardH, text: "uk_token_key", sub: "k1", size: 18, subSize: 14, mono: true, r: 12 }, options);
+    const lockSpec = { Lb: [MINI.batchX, MINI_ROW.pk, true, "1"], Wa: [MINI.apiX, MINI_ROW.pk, false, "3"], Wb: [MINI.batchX, MINI_ROW.uk, false, "2"], La: [MINI.apiX, MINI_ROW.uk, true, "2"] };
+    card(s, "mini-pk", { x: MINI.cardX, y: MINI.pkY, w: MINI.cardW, h: MINI.cardH, text: "idx_status_delivered_at", sub: "D·100 / PK 1", size: 15, subSize: 14, mono: true, r: 12 }, options);
+    card(s, "mini-uk", { x: MINI.cardX, y: MINI.ukY, w: MINI.cardW, h: MINI.cardH, text: "PRIMARY", sub: "id 1", size: 18, subSize: 14, mono: true, r: 12 }, options);
     s.line("mini-hairPk", { x: MINI.cardX + MINI.cardW, y: MINI_ROW.pk, x2: MINI.batchX - 18, y2: MINI_ROW.pk, stroke: COLOR.hairline, lw: 2, z: 2 }, options);
     s.line("mini-hairUk", { x: MINI.cardX + MINI.cardW, y: MINI_ROW.uk, x2: MINI.batchX - 18, y2: MINI_ROW.uk, stroke: COLOR.hairline, lw: 2, z: 2 }, options);
     wire(s, "mini-linkBatch", [[MINI.batchX, MINI_ROW.pk + 18], [MINI.batchX, MINI_ROW.uk - 22]], { color: BATCH_COLOR, lw: 3 }, options);
@@ -657,8 +657,8 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         },
       },
       {
-        caption: "실행하던 쿼리는 배치의 DELETE 와 API 의 UPDATE 다",
-        note: "먼저 두 트랜잭션이 실행하던 쿼리입니다. 1번은 배치의 DELETE 이고 2번은 API 의 UPDATE 입니다.",
+        caption: "실행하던 쿼리는 배치의 UPDATE 와 API 의 UPDATE 다",
+        note: "먼저 두 트랜잭션이 실행하던 쿼리입니다. 1번은 구매확정 배치의 UPDATE 이고 2번은 반품 신청 API 의 UPDATE 입니다.",
         enter(s) {
           clearConnectors(s);
           s.set("d45-code", { hl: [2, 8] });
@@ -669,7 +669,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
       },
       {
         caption: "HOLDS THE LOCK(S) 아래 인덱스 이름이 이미 쥔 락이다",
-        note: "HOLDS THE LOCK(S) 아래에 있는 인덱스 이름이 각 트랜잭션이 이미 쥔 락입니다. 1번 트랜잭션은 PRIMARY 를, 2번 트랜잭션은 uk_token_key 를 쥐고 있습니다.",
+        note: "HOLDS THE LOCK(S) 아래에 있는 인덱스 이름이 각 트랜잭션이 이미 쥔 락입니다. 1번 트랜잭션은 idx_status_delivered_at 을, 2번 트랜잭션은 PRIMARY 를 쥐고 있습니다.",
         enter(s) {
           clearConnectors(s);
           s.set("d45-code", { hl: [4, 10] });
@@ -680,7 +680,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
       },
       {
         caption: "WAITING FOR 아래 인덱스 이름이 기다리는 락이다",
-        note: "WAITING FOR 아래는 기다리는 락입니다. 1번은 uk_token_key 를, 2번은 PRIMARY 를 기다립니다. 서로 상대가 쥔 락을 기다리는 모양입니다.",
+        note: "WAITING FOR 아래는 기다리는 락입니다. 1번은 PRIMARY 를, 2번은 idx_status_delivered_at 을 기다립니다. 서로 상대가 쥔 락을 기다리는 모양입니다.",
         enter(s) {
           clearConnectors(s);
           s.set("d45-code", { hl: [6, 12] });
@@ -729,7 +729,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         caption: "서로 기다리는 사이클이 닫혀 있다",
         note: "서로를 기다리는 사이클이 닫혔습니다. 이 상태를 InnoDB 가 어떻게 처리하는지 보겠습니다.",
         enter(s) {
-          s.world.layouts = drawTokenTrees(s);
+          s.world.layouts = drawTokenTrees(s, { table: "order" });
           focusRecords(s, s.world.layouts);
           drawFullRing(s, s.world.layouts);
         },
@@ -748,8 +748,8 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         },
       },
       {
-        caption: "바꾼 row 가 적은 갱신 API 가 ERROR 1213 으로 롤백된다",
-        note: "InnoDB 는 한쪽을 골라 롤백합니다. 이번에는 바꾼 row 가 적은 갱신 API 가 ERROR 1213 으로 롤백됩니다. 롤백은 실패한 쿼리 하나가 아니라 그 트랜잭션 전체입니다.",
+        caption: "바꾼 row 가 적은 반품 신청 API 가 ERROR 1213 으로 롤백된다",
+        note: "InnoDB 는 한쪽을 골라 롤백합니다. 이번에는 바꾼 row 가 적은 반품 신청 API 가 ERROR 1213 으로 롤백됩니다. 롤백은 실패한 쿼리 하나가 아니라 그 트랜잭션 전체입니다.",
         enter(s) {
           const { layouts } = s.world;
           const left = ringPoint(layouts, "Wa");
@@ -842,15 +842,15 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
   /* ---------- 48장: 같은 순서로 잠그기 ---------- */
 
   const BATCH_SQL = [
-    "SELECT token_key FROM token WHERE expires_at < 250 LIMIT 100;",
-    "SELECT * FROM token WHERE token_key IN ('k1', 'k2') FOR UPDATE SKIP LOCKED;",
-    "DELETE FROM token WHERE token_key IN ('k1', 'k2') AND expires_at < 250;",
+    "SELECT order_no FROM orders WHERE status = 'DELIVERED' AND delivered_at < 250;",
+    "SELECT * FROM orders WHERE order_no IN ('o1', 'o2') FOR UPDATE SKIP LOCKED;",
+    "UPDATE orders SET status = 'CONFIRMED' WHERE order_no IN ('o1', 'o2') AND status = 'DELIVERED';",
   ].join("\n");
   const SQL_STEP_TEXT = [
-    { title: "정리 배치 SQL 세 단계", sub: "후보 선택, 키로 잠그기, 조건 다시 확인" },
+    { title: "구매확정 배치 SQL 세 단계", sub: "후보 선택, 주문번호로 잠그기, 조건 다시 확인" },
     { title: "1. 락 없이 후보를 고른다", sub: "일반 SELECT 라서 자물쇠가 붙지 않는다" },
-    { title: "2. 후보 키로 잠근다", sub: "uk_token_key 에서 시작하므로 API 와 같은 순서다" },
-    { title: "3. 조건을 다시 확인하며 지운다", sub: "고른 뒤 값이 바뀐 row 는 지우지 않는다" },
+    { title: "2. 주문번호로 잠근다", sub: "uk_order_no 에서 시작하므로 API 와 같은 순서다" },
+    { title: "3. 조건을 다시 확인하며 확정한다", sub: "고른 뒤 상태가 바뀐 주문은 확정하지 않는다" },
     { title: "배치와 API 가 같은 방향으로 잠근다", sub: "먼저 온 쪽이 끝나기를 기다리기만 한다" },
   ];
 
@@ -866,33 +866,32 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
     title: "모든 경로가 같은 순서로 잠그면 데드락 경로가 없어진다",
     steps: [
       {
-        caption: "정리 배치의 SQL 을 세 단계로 바꾼다",
-        note: "정리 배치의 SQL 을 세 단계로 바꿉니다. 지금의 배치는 idx_expires_at 에서 시작해서 API 와 잠그는 순서가 반대입니다.",
+        caption: "구매확정 배치의 SQL 을 세 단계로 바꾼다",
+        note: "구매확정 배치의 SQL 을 세 단계로 바꿉니다. 지금의 배치는 idx_status_delivered_at 에서 시작해서 API 와 잠그는 순서가 반대입니다.",
         enter(s) {
-          s.world.layouts = drawTokenTrees(s);
+          s.world.layouts = drawTokenTrees(s, { table: "order" });
           const { layouts } = s.world;
           const routes = tokenRoutes(layouts);
-          wire(s, "d48-old1", routes.batchExToPk, { color: BATCH_COLOR, lw: 3.5, head: false }, { noFade: false, delay: 0.9 });
-          wire(s, "d48-old2", routes.batchPkToUk, { color: BATCH_COLOR, lw: 3.5, head: true }, { noFade: false, delay: 0.9 });
+          wire(s, "d48-old1", routes.batchExToPk, { color: BATCH_COLOR, lw: 3.5, head: true }, { noFade: false, delay: 0.9 });
           wire(s, "d48-api1", routes.apiUkToPk, { color: API_COLOR, lw: 3.5, head: false }, { noFade: false, delay: 1.0 });
           wire(s, "d48-api2", routes.apiPkToEx, { color: API_COLOR, lw: 3.5, head: true }, { noFade: false, delay: 1.0 });
-          sqlBlock(s, "d48-code", { x: 80, y: 650, w: 810, source: BATCH_SQL, size: 16 }, { delay: 0.6 });
-          card(s, "d48-explain", { x: 920, y: 650, w: 600, h: 110, text: SQL_STEP_TEXT[0].title, sub: SQL_STEP_TEXT[0].sub, size: 20, subSize: 15 }, { delay: 0.7 });
+          sqlBlock(s, "d48-code", { x: 80, y: 650, w: 860, source: BATCH_SQL, size: 14 }, { delay: 0.6 });
+          card(s, "d48-explain", { x: 960, y: 650, w: 560, h: 110, text: SQL_STEP_TEXT[0].title, sub: SQL_STEP_TEXT[0].sub, size: 20, subSize: 15 }, { delay: 0.7 });
         },
       },
       {
         caption: "1단계: 후보를 락 없는 일반 SELECT 로 고른다",
-        note: "먼저 락을 거는 일 없이 일반 SELECT 로 지울 후보를 고릅니다. 이 단계에서는 자물쇠가 하나도 붙지 않습니다.",
+        note: "먼저 락을 거는 일 없이 일반 SELECT 로 확정할 후보를 고릅니다. 이 단계에서는 자물쇠가 하나도 붙지 않습니다.",
         enter(s) {
           setSqlStep(s, 1, [0]);
           const { layouts } = s.world;
           const cell = tokenEntry(layouts, "ex", 1);
-          send(s, [[890, 680], [cell.cx, 680], [cell.cx, cell.y + cell.h]], { text: "읽기", at: 0.2, speed: 700, onArrive: () => centerPill(s, "d48-nolock", { cx: cell.cx, y: 508, h: 24, text: "자물쇠 없음", mono: false, size: 12, fill: COLOR.skeleton, color: COLOR.body, elevation: 0 }, { dur: 0.3 }) });
+          send(s, [[950, 680], [cell.cx, 680], [cell.cx, cell.y + cell.h]], { text: "읽기", at: 0.2, speed: 700, onArrive: () => centerPill(s, "d48-nolock", { cx: cell.cx, y: 508, h: 24, text: "자물쇠 없음", mono: false, size: 12, fill: COLOR.skeleton, color: COLOR.body, elevation: 0 }, { dur: 0.3 }) });
         },
       },
       {
-        caption: "2단계: FOR UPDATE SKIP LOCKED 로 uk_token_key 부터 잠근다",
-        note: "후보 키로 uk_token_key 를 바로 찾아 FOR UPDATE SKIP LOCKED 로 잠급니다. 잠그는 순서가 uk_token_key, PRIMARY 로 바뀌어 API 와 같아집니다. 이미 잠긴 row 는 기다리지 않고 건너뜁니다.",
+        caption: "2단계: FOR UPDATE SKIP LOCKED 로 uk_order_no 부터 잠근다",
+        note: "후보 주문번호로 uk_order_no 를 바로 찾아 FOR UPDATE SKIP LOCKED 로 잠급니다. 잠그는 순서가 uk_order_no, PRIMARY 로 바뀌어 API 와 같아집니다. 이미 잠긴 row 는 기다리지 않고 건너뜁니다.",
         enter(s) {
           setSqlStep(s, 2, [1]);
           fadeTo(s, "d48-nolock", 0);
@@ -905,8 +904,8 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
         },
       },
       {
-        caption: "3단계: DELETE 가 조건을 다시 확인하며 마지막 인덱스를 잠근다",
-        note: "DELETE 에 expires_at 조건을 다시 붙여서, 후보를 고른 뒤에 값이 바뀐 row 는 지우지 않게 확인합니다. 이때 idx_expires_at 레코드가 마지막으로 잠깁니다.",
+        caption: "3단계: UPDATE 가 조건을 다시 확인하며 마지막 인덱스를 잠근다",
+        note: "UPDATE 에 status = 'DELIVERED' 조건을 다시 붙여서, 후보를 고른 뒤에 반품 신청처럼 상태가 바뀐 주문은 확정하지 않게 확인합니다. status 가 바뀌므로 idx_status_delivered_at 레코드가 마지막으로 잠깁니다.",
         enter(s) {
           setSqlStep(s, 3, [2]);
           const { layouts } = s.world;
@@ -915,7 +914,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
           tokenLock(s, "d48-batch-lock1", layouts, "uk", "batch", 1, SNAP);
           tokenLock(s, "d48-batch-lock2", layouts, "pk", "batch", 2, SNAP);
           wire(s, "d48-new1", routes.batchUkToPk, { color: BATCH_COLOR, lw: 3.5, head: true });
-          const arrive = travel(s, "d48-new2", routes.batchPkToEx, { color: BATCH_COLOR, lw: 3.5 }, { at: 0.2, text: "삭제", speed: 900 });
+          const arrive = travel(s, "d48-new2", routes.batchPkToEx, { color: BATCH_COLOR, lw: 3.5 }, { at: 0.2, text: "확정", speed: 900 });
           tokenLock(s, "d48-batch-lock3", layouts, "ex", "batch", 3, { delay: arrive });
         },
       },
@@ -935,7 +934,7 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
           const ukCell = tokenEntry(layouts, "uk", 1);
           const arriveWait = send(s, [[ukCell.cx + STUB, 540], [ukCell.cx + STUB, ukCell.y + ukCell.h]], { text: "API", fill: COLOR.accentInk, at: 0.1, speed: 300 });
           lockIcon(s, "d48-api-wait", { x: ukCell.cx + LOCK_SIDE, y: ukCell.y + ukCell.h + 26, size: 24, color: COLOR.faint, text: "1", open: true }, { delay: arriveWait, dur: 0.3 });
-          centerPill(s, "d48-wait-note", { cx: 760, y: 508, h: 26, text: "배치가 쥐고 있어 기다림", mono: false, size: 13, fill: COLOR.lockSoft, color: COLOR.lockInk, elevation: 0 }, { delay: arriveWait });
+          centerPill(s, "d48-wait-note", { cx: ukCell.cx + 60, y: 508, h: 26, text: "배치가 쥐고 있어 기다림", mono: false, size: 13, fill: COLOR.lockSoft, color: COLOR.lockInk, elevation: 0 }, { delay: arriveWait });
           const release = arriveWait + 0.7;
           ["d48-batch-lock1", "d48-batch-lock2", "d48-batch-lock3", "d48-wait-note"].forEach((id) => s.after(release, () => fadeTo(s, id, 0)));
           s.after(release, () => { s.set("d48-api-wait", { fill: COLOR.lock, open: false }); });
@@ -951,17 +950,17 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
   /* ---------- 49장: 같은 실험을 다시 돌린다 ---------- */
 
   const TOKEN_CARD = { w: 260, h: 130, y: 300 };
-  const TOKEN_X = { k1: 480, k2: 860 };
-  const TOKEN_MID = { k1: 610, k2: 990 };
+  const TOKEN_X = { o1: 480, o2: 860 };
+  const TOKEN_MID = { o1: 610, o2: 990 };
   const TOKEN_ROADS = {
     api: [[330, 650], [330, 365], [480, 365]],
-    batchK1: [[1270, 650], [1270, 520], [610, 520], [610, 430]],
-    batchK2: [[1270, 650], [1270, 520], [990, 520], [990, 430]],
+    batchO1: [[1270, 650], [1270, 520], [610, 520], [610, 430]],
+    batchO2: [[1270, 650], [1270, 520], [990, 520], [990, 430]],
   };
   const TOKEN_ALT_ROAD = [[1270, 694], [1270, 740], [440, 740], [440, 395], [480, 395]];
 
-  function tokenCard(s, key, expires, options) {
-    return card(s, `d49-${key}`, { x: TOKEN_X[key], y: TOKEN_CARD.y, w: TOKEN_CARD.w, h: TOKEN_CARD.h, text: key, sub: `expires_at ${expires}`, size: 28, subSize: 16, mono: true }, options);
+  function orderCard(s, key, status, options) {
+    return card(s, `d49-${key}`, { x: TOKEN_X[key], y: TOKEN_CARD.y, w: TOKEN_CARD.w, h: TOKEN_CARD.h, text: key, sub: status, size: 28, subSize: 16, mono: true }, options);
   }
 
   defineChapter({
@@ -970,58 +969,57 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
     title: "같은 실험을 다시 돌리면 에러 없이 끝난다",
     steps: [
       {
-        caption: "같은 두 키 k1, k2 로 배치와 API 를 다시 돌린다",
-        note: "같은 실험을 다시 돌려 보겠습니다. 키는 k1 과 k2 두 개이고, 둘 다 만료 시각이 250 보다 작아서 배치의 삭제 후보입니다. API 는 그중 k1 을 갱신하려고 합니다.",
+        caption: "같은 두 주문 o1, o2 로 배치와 API 를 다시 돌린다",
+        note: "같은 실험을 다시 돌려 보겠습니다. 주문은 o1 과 o2 두 개이고, 둘 다 배송 완료 시각이 250 보다 작아서 배치의 구매확정 후보입니다. API 는 그중 o1 의 반품을 신청하려고 합니다.",
         enter(s) {
-          tokenCard(s, "k1", 100, { delay: 0.1 });
-          tokenCard(s, "k2", 200, { delay: 0.2 });
-          pill(s, "d49-api", { x: 230, y: 650, w: 200, h: 44, text: "갱신 API", mono: false, size: 17, fill: COLOR.accentInk, color: COLOR.white, elevation: 1 }, { delay: 0.3 });
-          pill(s, "d49-batch", { x: 1170, y: 650, w: 200, h: 44, text: "정리 배치", mono: false, size: 17, fill: COLOR.ink, color: COLOR.white, elevation: 1 }, { delay: 0.3 });
+          orderCard(s, "o1", "DELIVERED", { delay: 0.1 });
+          orderCard(s, "o2", "DELIVERED", { delay: 0.2 });
+          pill(s, "d49-api", { x: 230, y: 650, w: 200, h: 44, text: "반품 신청 API", mono: false, size: 17, fill: COLOR.accentInk, color: COLOR.white, elevation: 1 }, { delay: 0.3 });
+          pill(s, "d49-batch", { x: 1170, y: 650, w: 200, h: 44, text: "구매확정 배치", mono: false, size: 17, fill: COLOR.ink, color: COLOR.white, elevation: 1 }, { delay: 0.3 });
           Object.entries(TOKEN_ROADS).forEach(([name, points]) => wire(s, `d49-road-${name}`, points, { color: COLOR.line, lw: 2 }, { noFade: false, delay: 0.4 }));
-          lockSprite(s, "d49-lock1", { x: TOKEN_X.k1 + TOKEN_CARD.w - 28, y: TOKEN_CARD.y + 28, size: 28, alpha: 0 }, SNAP);
-          lockSprite(s, "d49-lock2", { x: TOKEN_X.k2 + TOKEN_CARD.w - 28, y: TOKEN_CARD.y + 28, size: 28, alpha: 0 }, SNAP);
+          lockSprite(s, "d49-lock1", { x: TOKEN_X.o1 + TOKEN_CARD.w - 28, y: TOKEN_CARD.y + 28, size: 28, alpha: 0 }, SNAP);
+          lockSprite(s, "d49-lock2", { x: TOKEN_X.o2 + TOKEN_CARD.w - 28, y: TOKEN_CARD.y + 28, size: 28, alpha: 0 }, SNAP);
           pill(s, "d49-note", { x: 400, y: 560, w: 400, h: 30, text: "", mono: false, size: 15, fill: COLOR.skeleton, color: COLOR.ink, elevation: 0, alpha: 0 }, SNAP);
         },
       },
       {
-        caption: "API 는 기다리지 않고 k1 을 갱신한다",
-        note: "API 는 uk_token_key 의 k1 부터 잠그기 때문에 기다릴 일이 없고, k1 의 만료 시각을 뒤로 밀어 갱신합니다.",
+        caption: "API 는 기다리지 않고 o1 의 반품을 신청한다",
+        note: "API 는 uk_order_no 의 o1 부터 잠그기 때문에 기다릴 일이 없고, o1 의 status 를 RETURNING 으로 바꿉니다.",
         enter(s) {
           send(s, TOKEN_ROADS.api, { text: "API", fill: COLOR.accentInk, at: 0.2, speed: 500, onArrive: () => {
             fadeTo(s, "d49-lock1", 1);
-            s.set("d49-k1", { sub: "expires_at 100 → 500", stroke: COLOR.lock, lw: 2.5 });
+            s.set("d49-o1", { sub: "DELIVERED → RETURNING", stroke: COLOR.lock, lw: 2.5 });
           } });
-          centerPill(s, "d49-note", { cx: 430, y: 560, h: 30, text: "기다리지 않고 바로 갱신", mono: false, size: 15, fill: COLOR.skeleton, color: COLOR.ink, elevation: 0 }, { dur: 0 });
+          centerPill(s, "d49-note", { cx: 430, y: 560, h: 30, text: "기다리지 않고 바로 반품 신청", mono: false, size: 15, fill: COLOR.skeleton, color: COLOR.ink, elevation: 0 }, { dur: 0 });
           fadeTo(s, "d49-note", 1, { delay: 0.9 });
         },
       },
       {
-        caption: "배치는 잠긴 k1 을 건너뛰고 k2 만 삭제한다",
-        note: "배치는 FOR UPDATE SKIP LOCKED 로 잠그다가 API 가 쥔 k1 을 건너뛰고, 잠글 수 있는 k2 만 삭제합니다. 기다림이 없으니 사이클도 생기지 않습니다.",
+        caption: "배치는 잠긴 o1 을 건너뛰고 o2 만 확정한다",
+        note: "배치는 FOR UPDATE SKIP LOCKED 로 잠그다가 API 가 쥔 o1 을 건너뛰고, 잠글 수 있는 o2 만 확정합니다. 기다림이 없으니 사이클도 생기지 않습니다.",
         enter(s) {
           fadeTo(s, "d49-note", 0);
-          const arrive = send(s, TOKEN_ROADS.batchK1, { text: "배치", at: 0.2, speed: 900 });
-          s.after(arrive, () => centerPill(s, "d49-note", { cx: 610, y: 560, h: 30, text: "k1 은 잠겨 있어 건너뜀", mono: false, size: 15, fill: COLOR.skeleton, color: COLOR.ink, elevation: 0 }, { dur: 0 }));
+          const arrive = send(s, TOKEN_ROADS.batchO1, { text: "배치", at: 0.2, speed: 900 });
+          s.after(arrive, () => centerPill(s, "d49-note", { cx: 610, y: 560, h: 30, text: "o1 은 잠겨 있어 건너뜀", mono: false, size: 15, fill: COLOR.skeleton, color: COLOR.ink, elevation: 0 }, { dur: 0 }));
           s.after(arrive + 0.05, () => fadeTo(s, "d49-note", 1));
-          const hop = send(s, [[610, 430], [610, 520], [990, 520], [990, 430]], { text: "삭제", at: arrive + 0.5, speed: 700, onArrive: () => {
+          const hop = send(s, [[610, 430], [610, 520], [990, 520], [990, 430]], { text: "확정", at: arrive + 0.5, speed: 700, onArrive: () => {
             fadeTo(s, "d49-lock2", 1);
-            s.set("d49-k2", { stroke: COLOR.bad, dash: [6, 5], lw: 2, sub: "삭제됨", subColor: COLOR.bad, color: COLOR.faint });
-            s.tween(s.get("d49-k2"), { fill: COLOR.badSoft }, { dur: 0.5 });
+            s.set("d49-o2", { stroke: COLOR.lock, lw: 2.5, sub: "CONFIRMED", subColor: COLOR.ink });
           } });
           s.after(hop + 0.2, () => fadeTo(s, "d49-lock2", 0));
         },
       },
       {
-        caption: "다음 회차에 k1 은 만료가 아니라서 지우지 않는다",
-        note: "다음 회차에는 k1 의 만료 시각이 이미 뒤로 밀려 있습니다. 만료가 아니므로 배치의 삭제 후보에서 빠지고 지우지 않습니다.",
+        caption: "다음 회차에 o1 은 DELIVERED 가 아니라서 확정하지 않는다",
+        note: "다음 회차에는 o1 의 status 가 이미 RETURNING 입니다. DELIVERED 가 아니므로 배치의 확정 후보에서 빠지고 확정하지 않습니다.",
         enter(s) {
           fadeTo(s, "d49-note", 0);
           fadeTo(s, "d49-lock1", 0);
-          s.set("d49-k1", { stroke: null, lw: 1.5 });
-          const arrive = send(s, TOKEN_ROADS.batchK1, { text: "배치", at: 0.2, speed: 900 });
-          s.after(arrive, () => centerPill(s, "d49-note", { cx: 610, y: 560, h: 30, text: "expires_at 500 은 만료가 아니라 안 지움", mono: false, size: 15, fill: COLOR.skeleton, color: COLOR.ink, elevation: 0 }, { dur: 0 }));
+          s.set("d49-o1", { stroke: null, lw: 1.5 });
+          const arrive = send(s, TOKEN_ROADS.batchO1, { text: "배치", at: 0.2, speed: 900 });
+          s.after(arrive, () => centerPill(s, "d49-note", { cx: 610, y: 560, h: 30, text: "RETURNING 은 확정 대상이 아니라 안 건드림", mono: false, size: 15, fill: COLOR.skeleton, color: COLOR.ink, elevation: 0 }, { dur: 0 }));
           s.after(arrive + 0.05, () => fadeTo(s, "d49-note", 1));
-          send(s, TOKEN_ROADS.batchK1.slice().reverse(), { text: "건너뜀", at: arrive + 0.4, speed: 900 });
+          send(s, TOKEN_ROADS.batchO1.slice().reverse(), { text: "건너뜀", at: arrive + 0.4, speed: 900 });
         },
       },
       {
@@ -1037,3 +1035,6 @@ import { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildStep
     ],
   });
 })();
+
+export default {};
+</script>
