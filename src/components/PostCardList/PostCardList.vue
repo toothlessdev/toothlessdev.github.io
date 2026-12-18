@@ -1,11 +1,6 @@
 <template>
     <div ref="listRef" class="post-list">
-        <PostCard
-            v-for="post in pagePosts"
-            :key="post.url"
-            :post="post"
-            :show-category="!category"
-        />
+        <PostCard v-for="post in pagePosts" :key="post.url" :post="post" />
 
         <nav v-if="pageCount > 1" class="post-pagination" aria-label="페이지">
             <button

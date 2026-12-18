@@ -36,7 +36,7 @@ import Ch39FullScanLocks from "./Ch39FullScanLocks.vue";
 
 이번 글에서는 락이 걸리는 대상인 B+Tree 인덱스의 구조부터 보고, 그 위에 걸리는 락의 종류(Record, Gap, Next-Key)와 범위 조건에서 격리 수준별로 락이 어디까지 걸리는지를 확인해 보겠습니다. <br/>
 
-## InnoDB 의 Clustered Index
+## 💾 InnoDB 의 Clustered Index
 
 MySQL(InnoDB) 는 테이블 자체가 PK 기반 B+Tree (Clustered Index) 로 구성되어 있습니다. <br/>
 테이블의 row 는 따로 떠 있는 것이 아니라, 이 트리의 가장 아래층인 Leaf Node 에 저장됩니다.
@@ -47,7 +47,7 @@ Leaf Node 에는 PK 뿐 아니라 row 전체가 들어 있어서, PK 인덱스 �
 그래서 `WHERE id = 3` 같은 쿼리를 실행하면 루트 노드에서 시작해 한 층씩 비교하며 Leaf Node 까지 내려가 row 를 찾습니다. <br/>
 Leaf Node 끼리는 값 순서대로 이어져 있어서, Range Query는 찾은 위치에서 옆 Leaf Node 로 연속적으로 읽을 수 있습니다.
 
-## InnoDB 의 Secondary Index
+## 💾 InnoDB 의 Secondary Index
 
 Unique Key 나 PK 가 아닌 Column 에 인덱스를 걸면, <br/>
 해당 인덱스로 구성된 Secondary Index B+Tree 가 따로 만들어집니다. <br/>
@@ -66,8 +66,6 @@ Secondary Index 의 Leaf Node 에는 row 전체가 아니라 **인덱스 컬럼 
 
 <Ch26WhichTreeToWalk />
 
-## 하나의 row 는 인덱스 레코드 여러 개로 저장된다
-
 `token` 테이블에는 인덱스가 세 개(`PRIMARY`, `uk_token_key`, `idx_expires_at`) 있습니다. <br/>
 `id = 2` 인 row 하나는 세 트리에 각각 `2`, `k2`, `200` 이라는 항목으로 저장됩니다.
 
@@ -76,7 +74,7 @@ Leaf Node 에 들어 있는 이 항목 하나를 **인덱스 레코드(Index Rec
 
 <Ch27ThreeIndexRecords />
 
-## 락은 탐색한 경로의 인덱스 레코드에 순서대로 걸린다
+## 🔐 락은 인덱스 레코드에 어떤 순서대로 걸릴까 ?
 
 `FOR UPDATE` 로 row 를 잠그면, 조회를 위해 탐색한 경로의 인덱스 레코드에 순서대로 락이 걸립니다.
 
@@ -104,7 +102,7 @@ WHERE object_name = 'token';
 
 <Ch29DataLocksMapping />
 
-## Index 레코드 사이의 구간 (Gap)
+## ⛓️‍💥 Index 레코드 사이의 구간 (Gap)
 
 락의 종류를 보기 전에, 정렬된 Leaf Node 에서 레코드 사이의 **구간(Gap)** 을 알아야 합니다. <br/>
 `idx_expires_at` 의 Leaf Node 를 값 순서대로 펴 보면 `100, 200, 300, 400` 이 놓입니다. <br/>
@@ -124,7 +122,7 @@ Gap 은 양쪽 레코드를 포함하지 않는, 두 레코드 사이에 값이 
 
 <Ch31MissingValueGap />
 
-## InnoDB 의 세 가지 락 : Record, Gap, Next-Key
+## 🔐 InnoDB 의 세 가지 락 : Record, Gap, Next-Key
 
 락의 이름은 정렬된 줄에서 **무엇을 잠그느냐**로 갈립니다.
 
@@ -143,7 +141,7 @@ Gap 은 양쪽 레코드를 포함하지 않는, 두 레코드 사이에 값이 
 
 <Ch33GapLock />
 
-### Next-Key Lock
+### 3. Next-Key Lock
 
 **앞 구간과 레코드를 묶어서** 잠그는 락입니다. 범위는 `(200, 300]` 처럼 씁니다. <br/>
 (200 을 포함하지 않고, 300 을 포함)
@@ -164,7 +162,7 @@ Gap 은 양쪽 레코드를 포함하지 않는, 두 레코드 사이에 값이 
 
 <Ch35LockModeInDataLocks />
 
-## 범위 조건에서는 락이 어디까지 걸릴까
+## 🤔 범위 조건에서는 락이 어디까지 걸릴까
 
 이제 범위 조건에서 락이 어디까지 걸리는지 보겠습니다. 쿼리는 아래와 같습니다.
 
@@ -212,7 +210,7 @@ REPEATABLE READ 는 조건에 안 맞는 `300` 의 락도 풀지 않고 **Next-K
 | `150` INSERT                 | 바로 들어감       | 대기                           |
 | Phantom Read                 | 발생할 수 있음    | 발생하지 않음                  |
 
-## 인덱스를 못 타면 훑은 레코드를 모두 잠근다
+## 🤔 인덱스를 못 타는 FullScan 에서의 락
 
 마지막으로, 인덱스가 없는 컬럼으로 락을 거는 경우입니다.
 

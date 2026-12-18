@@ -33,12 +33,12 @@ MVCC 가 각 격리 수준별로 어떤 방식으로 동시성을 제어하는�
 
 그리고 InnoDB 의 B+Tree 기반 Clustered Index 와 Secondary Index 를 중심으로 Record Lock , Gap Lock , Next-Key Lock 에 대해 알아보고<br/>이로 인해 Deadlock 이 발생하는 경우와 락을 걸 때 주의해야 할 점을 살펴봅니다.
 
-## 데이터베이스의 동시성
+## 💿 데이터베이스의 동시성
 
 데이터베이스에서는 ACID (Atomicity, Consistency, Isolation, Durability) 를 보장하기 위해 동시성 제어가 필요합니다.
 여러 요청이 동시에 들어오면, 각각이 어떤 데이터까지 읽고 쓰는지에 따라 결과가 달라질 수 있습니다. 따라서 동시성 제어를 통해 데이터의 일관성을 유지해야 합니다.
 
-## 트랜잭션이란?
+## 🤔 트랜잭션이란?
 
 트랜잭션은 여러 쿼리를 하나의 작업 단위로 묶어, 전부 반영되거나 (Commit) 전부 취소되도록 (Rollback) 하여 데이터베이스에서 원자성을 보장합니다. <br/>
 
@@ -97,7 +97,7 @@ PG 사의 결제 완료 콜백과, 고객의 취소 요청이 둘 다 `PENDING` 
 
 데이터베이스는 이 문제를 각각 MVCC(Multi Version Concurrency Control) 와 Lock 을 통해 해결합니다
 
-## 데이터베이스의 Lock
+## 🔐 데이터베이스의 Lock
 
 데이터베이스의 읽기에는 두 종류가 있습니다. <br/>
 락을 걸지 않고 읽는 일반적인 `SELECT` 가 있고, 락을 걸고 읽는 `SELECT ... FOR UPDATE` (또는 `FOR SHARE`) 가 있습니다. <br/>
@@ -107,7 +107,7 @@ PG 사의 결제 완료 콜백과, 고객의 취소 요청이 둘 다 `PENDING` 
 일반적인 `SELECT` 는 읽기만 합니다. 락을 걸지 않고, 다른 트랜잭션이 쥔 락을 기다리지도 않습니다. <br/>
 반면 `SELECT ... FOR UPDATE` 는 읽는 동시에 락을 겁니다. 같은 row 에 락을 걸려는 다른 읽기 (`FOR UPDATE`) 나 쓰기는 락이 풀릴 때까지 기다려야 합니다. <br/>
 
-## MVCC 의 버전 체인
+## ⛓️‍💥 MVCC 의 버전 체인
 
 MVCC (Multi Version Concurrency Control) 는 락 없이도 읽기가 쓰기를 막지 않고, 쓰기가 읽기를 막지 않도록 해주는 기술입니다. <br/>
 MVCC 는 Undo Log 를 이용해 row 의 여러 버전을 관리하고, 읽는 시점의 스냅샷을 기준으로 읽기 작업을 수행합니다.<br/>

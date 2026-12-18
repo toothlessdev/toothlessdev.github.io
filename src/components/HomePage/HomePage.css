@@ -1,22 +1,10 @@
 .home-page {
+    box-sizing: border-box;
+    max-width: calc(var(--tl-content-width) + 48px);
+    margin-inline: auto;
     padding: 44px 24px 96px;
     font-size: 0.9375rem;
     line-height: 1.7;
-}
-
-/**
- * 홈과 글 목록을 오갈 때 본문이 움직이지 않도록, 블로그 본문 컬럼과 같은 시작 위치와 폭을 씁니다.
- * 값은 .vitepress/theme/style.css 의 --tl-content-start, --tl-content-width 입니다.
- */
-@media (min-width: 960px) {
-    .home-page {
-        padding-left: var(--tl-content-start);
-        padding-right: var(--tl-shell-edge);
-    }
-
-    .home-page > * {
-        max-width: var(--tl-content-width);
-    }
 }
 
 /* 사진은 데스크톱에서 소개 전체 옆에, 모바일에서는 제목 옆에만 두어 소개 문단이 전체 폭을 쓰게 합니다 */
