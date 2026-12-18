@@ -16,9 +16,9 @@
     --tl-subtle-strong: #e8e8e8;
     --tl-line-strong: #d6d6d6;
     --tl-selection: rgba(0, 0, 0, 0.12);
-    --tl-accent: #23805a;
-    --tl-accent-hover: #1c6a4a;
-    --tl-accent-soft: rgba(35, 128, 90, 0.12);
+    --tl-accent: var(--tl-fg);
+    --tl-accent-hover: var(--tl-fg-muted);
+    --tl-accent-soft: var(--tl-subtle-strong);
 
     --tl-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --tl-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -95,9 +95,9 @@
     --tl-subtle-strong: #242424;
     --tl-line-strong: #363636;
     --tl-selection: rgba(255, 255, 255, 0.2);
-    --tl-accent: #5fcf9c;
-    --tl-accent-hover: #7fdcb1;
-    --tl-accent-soft: rgba(95, 207, 156, 0.16);
+    --vp-button-brand-text: var(--tl-bg);
+    --vp-button-brand-hover-text: var(--tl-bg);
+    --vp-button-brand-active-text: var(--tl-bg);
 }
 
 @media (min-width: 1440px) {
@@ -427,20 +427,20 @@ html {
     margin: 2.6em 0 0.6em;
     padding-top: 0;
     border-top: 0;
-    font-size: 1.1875rem;
+    font-size: 1.375rem;
     letter-spacing: -0.02em;
     line-height: 1.4;
 }
 
 .vp-doc h3 {
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
     letter-spacing: -0.015em;
 }
 
 .vp-doc a {
     color: var(--tl-accent);
     text-decoration: underline;
-    text-decoration-color: var(--tl-accent-soft);
+    text-decoration-color: var(--tl-line-strong);
     text-decoration-thickness: 1.5px;
     text-underline-offset: 3px;
 }
