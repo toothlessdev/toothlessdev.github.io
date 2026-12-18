@@ -1,6 +1,6 @@
 ---
-title: InnoDB 락 4 - DB를 활용한 작업 큐와 SKIP LOCKED
-createdAt: 2026-12-05
+title: InnoDB 락과 MVCC 4 - DB를 활용한 작업 큐와 SKIP LOCKED
+createdAt: 2026-12-18
 category: Backend
 description: SKIP LOCKED 로 서버 여러 대가 작업을 나눠 가지는 방법과 lease, 버전 번호로 늦게 온 완료 기록을 거르는 방법을 봅니다
 comment: true
@@ -15,6 +15,16 @@ import Ch40SkipLocked from "./Ch40SkipLocked.vue";
 import Ch41LeaseOnRow from "./Ch41LeaseOnRow.vue";
 import Ch42VersionFence from "./Ch42VersionFence.vue";
 </script>
+
+:::info 🎬 InnoDB 락과 MVCC 시리즈
+
+1. [락 vs MVCC, 그리고 둘의 경계를 정하는 격리 수준](../innodb-lock-1-version-chain/index.md)
+2. [락을 걸고 읽으면 벌어지는 일 (FOR UPDATE, 공유락과 배타락)](../innodb-lock-2-locking-read/index.md)
+3. [B+Tree 와 인덱스 레코드 락](../innodb-lock-3-index-record-lock/index.md)
+4. **DB를 활용한 작업 큐와 SKIP LOCKED**
+5. [B+Tree 인덱스의 락 순서에 의해 발생하는 데드락](../innodb-lock-5-deadlock/index.md)
+
+:::
 
 [이전 글](../innodb-lock-3-index-record-lock/index.md)에서는 락이 row 가 아니라 인덱스 레코드에 걸리고, 어떤 인덱스를 타느냐에 따라 잠기는 범위가 달라지는 것을 봤습니다. <br/>
 이번 글에서는 이 락을 실무에서 가장 많이 쓰는 곳 중 하나인 **작업 큐**에 적용해 보겠습니다.
