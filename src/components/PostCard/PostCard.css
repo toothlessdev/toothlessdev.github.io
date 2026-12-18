@@ -10,7 +10,7 @@
     position: relative;
     display: grid;
     gap: 5px;
-    padding: 16px 12px;
+    padding: 12px;
     border-radius: 14px;
     color: var(--tl-fg);
     text-decoration: none;
