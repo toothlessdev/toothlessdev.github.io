@@ -6,19 +6,10 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vitepress";
 
-/**
- * 선택 배경을 사이드바 항목마다 그리지 않고 이 요소 하나를 옮겨서, 어디서 어디로 바뀌었는지 보이게 합니다.
- * 처음 놓일 때와 resize 때는 이전 위치가 의미가 없으므로 애니메이션 없이 제자리에 둡니다.
- */
 const indicatorRef = ref<HTMLElement>();
 const route = useRoute();
 let hasBeenPlaced = false;
 
-/**
- * 글 상세 페이지는 사이드바에 항목이 없어서 is-active 가 붙지 않습니다.
- * 그때는 URL 의 카테고리 폴더와 같은 링크를 현재 위치로 봅니다.
- * class 는 Vue 가 다시 덮어쓰므로 표시는 data 속성으로 합니다.
- */
 function findCurrentItem(nav: HTMLElement): HTMLElement | null {
     for (const marked of nav.querySelectorAll("[data-current-category]")) {
         marked.removeAttribute("data-current-category");
