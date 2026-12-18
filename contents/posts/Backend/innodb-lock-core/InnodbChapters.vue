@@ -1,18 +1,19 @@
+<script lang="ts">
 // @ts-nocheck
 /**
  * 장(chapter) 번호로 재생할 step 목록을 돌려줍니다.
  * 앞 장에서 도형을 이어받는 장(keep 이 비어 있지 않은 장)은 keep 이 빈 장까지 거슬러 올라가서
  * 그 장들의 step 을 즉시 모드로 먼저 깔고 나서 자기 장을 재생합니다.
  */
-import { DECK_STEPS, CHAPTER_KEEP } from "./shared";
-import "./part01";
-import "./part02";
-import "./part03";
-import "./part04";
-import "./part05";
-import "./part06";
-import "./part07";
-import "./part08";
+import { DECK_STEPS, CHAPTER_KEEP } from "./InnodbShared.vue";
+import "./InnodbPart01.vue";
+import "./InnodbPart02.vue";
+import "./InnodbPart03.vue";
+import "./InnodbPart04.vue";
+import "./InnodbPart05.vue";
+import "./InnodbPart06.vue";
+import "./InnodbPart07.vue";
+import "./InnodbPart08.vue";
 
 export const CHAPTER_TOTAL = Math.max(...DECK_STEPS.map((step) => step.chapter));
 
@@ -26,3 +27,6 @@ export function stepsForChapter(chapter) {
   if (first < 0) throw new Error(`chapter ${chapter} not found`);
   return { steps: DECK_STEPS.slice(from, last + 1), firstStep: first - from };
 }
+
+export default {};
+</script>
