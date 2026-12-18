@@ -1,3 +1,4 @@
+<script lang="ts">
 // @ts-nocheck
 /**
  * 락 / MVCC 장면 공용 도구입니다. 색, 카드, 연결선, 트리와 SQL 블록처럼 장 여러 개가 같이 쓰는 그림 부품을 모았습니다.
@@ -345,36 +346,54 @@ const TOKEN_TREE_FRAME = {
   ex: { x: 1080, y: 270, w: 440, name: "idx_expires_at", sub: "세컨더리 · 값 + PK" },
 };
 
+/**
+ * 5편 데드락 장(43~49장)이 쓰는 orders 테이블입니다. id 가 PK, order_no 가 유니크 인덱스,
+ * (status, delivered_at) 이 일반 인덱스이고 D 는 DELIVERED 입니다. 트리 자리는 uk, pk, ex 순서입니다.
+ */
+const ORDER_ROWS = [
+  { id: 1, key: "o1", delivered: 100 },
+  { id: 2, key: "o2", delivered: 200 },
+  { id: 3, key: "o3", delivered: 300 },
+  { id: 4, key: "o4", delivered: 400 },
+];
+const ORDER_TREE_FRAME = {
+  uk: { x: 80, y: 270, w: 440, name: "uk_order_no", sub: "세컨더리 · 값 + PK" },
+  pk: { x: 580, y: 270, w: 440, name: "PRIMARY", sub: "클러스터드 · row 전체" },
+  ex: { x: 1080, y: 270, w: 440, name: "idx_status_delivered_at", sub: "세컨더리 · D = DELIVERED" },
+};
+
 /** 세 트리의 정본 모양입니다. 리프 둘, 루트 하나입니다. 세컨더리 리프 칸은 "값\nPK n" 두 줄입니다. */
-function tokenTreeLevels(name) {
-  const cellText = {
-    pk: (row) => `${row.id}`,
-    uk: (row) => `${row.key}\nPK ${row.id}`,
-    ex: (row) => `${row.expires}\nPK ${row.id}`,
-  }[name];
-  const rootText = { pk: "3", uk: "k3", ex: "300" }[name];
+function tokenTreeLevels(name, table = "token") {
+  const rows = table === "order" ? ORDER_ROWS : TOKEN_ROWS;
+  const cellText = (table === "order"
+    ? { pk: (row) => `${row.id}`, uk: (row) => `${row.key}\nPK ${row.id}`, ex: (row) => `D·${row.delivered}\nPK ${row.id}` }
+    : { pk: (row) => `${row.id}`, uk: (row) => `${row.key}\nPK ${row.id}`, ex: (row) => `${row.expires}\nPK ${row.id}` })[name];
+  const rootText = (table === "order" ? { pk: "3", uk: "o3", ex: "D·300" } : { pk: "3", uk: "k3", ex: "300" })[name];
   return [
     [{ id: "root", keys: [rootText], children: ["l0", "l1"] }],
     [
-      { id: "l0", keys: TOKEN_ROWS.slice(0, 2).map(cellText), children: [] },
-      { id: "l1", keys: TOKEN_ROWS.slice(2, 4).map(cellText), children: [] },
+      { id: "l0", keys: rows.slice(0, 2).map(cellText), children: [] },
+      { id: "l1", keys: rows.slice(2, 4).map(cellText), children: [] },
     ],
   ];
 }
 
 /**
  * token 테이블의 세 트리를 정해진 자리에 그립니다. only 에 ["pk"] 처럼 주면 그 트리만 그립니다.
+ * table 에 "order" 를 주면 orders 테이블의 세 트리를 그립니다.
  * 반환값은 { pk, uk, ex } 이고 각 값은 drawTree 의 반환값입니다. 도형 id 는 `pk-root`, `pk-l0`, `pk-l0-k0` 처럼 트리 이름으로 시작합니다.
  * 이름 알약은 `${이름}-name`, 설명 글자는 `${이름}-sub` 입니다.
  */
-function drawTokenTrees(s, { only = ["pk", "uk", "ex"], delay = 0, withNames = true } = {}) {
+function drawTokenTrees(s, { only = ["pk", "uk", "ex"], delay = 0, withNames = true, table = "token" } = {}) {
   const layouts = {};
+  const frames = table === "order" ? ORDER_TREE_FRAME : TOKEN_TREE_FRAME;
   only.forEach((name, order) => {
-    const frame = TOKEN_TREE_FRAME[name];
+    const frame = frames[name];
     const startDelay = delay + order * 0.25;
-    layouts[name] = drawTree(s, name, { x: frame.x, y: frame.y + 60, w: frame.w, levels: tokenTreeLevels(name), nodeH: 56, levelGap: 110, cellW: 84, delay: startDelay });
+    layouts[name] = drawTree(s, name, { x: frame.x, y: frame.y + 60, w: frame.w, levels: tokenTreeLevels(name, table), nodeH: 56, levelGap: 110, cellW: 84, delay: startDelay });
     if (withNames) {
-      pill(s, `${name}-name`, { x: frame.x + frame.w / 2 - 90, y: frame.y, text: frame.name, size: 14, w: 180, h: 30 }, { delay: startDelay });
+      const nameWidth = Math.max(180, Math.ceil(textWidth(frame.name, 14, { mono: true })) + 40);
+      pill(s, `${name}-name`, { x: frame.x + frame.w / 2 - nameWidth / 2, y: frame.y, text: frame.name, size: 14, w: nameWidth, h: 30 }, { delay: startDelay });
       label(s, `${name}-sub`, { x: frame.x + frame.w / 2, y: frame.y + 52, text: frame.sub, size: 13, color: COLOR.muted, weight: 500 }, { delay: startDelay });
     }
   });
@@ -431,3 +450,6 @@ function leafLine(s, prefix, { values = [100, 200, 300, 400], y = 420, h = 64, d
 }
 
 export { COLOR, AREA, DIM, DECK_STEPS, defineChapter, defineStatement, buildSteps, isHangul, textWidth, card, pill, label, skeleton, lockIcon, elbow, wire, growWire, send, drawTree, treeCell, versionCard, chainPointer, SQL_COLOR, SQL_KEYWORDS, highlightSql, sqlBlock, chainSlot, snapshotLine, moveSnapshotLine, readerMarker, ROW_SCENE, ROW_ANCHOR, buildBase, setRowValue, buildLocals, readPath, writePath, TOKEN_ROWS, TOKEN_TREE_FRAME, tokenTreeLevels, drawTokenTrees, tokenEntry, lockAt, leafLine, CHAPTER_KEEP };
+
+export default {};
+</script>
