@@ -1,6 +1,6 @@
 ---
-title: InnoDB 락 3 - B+Tree 와 인덱스 레코드 락
-createdAt: 2026-12-05
+title: InnoDB 락과 MVCC 3 - B+Tree 와 인덱스 레코드 락
+createdAt: 2026-12-16
 category: Backend
 description: 클러스터드, 세컨더리 인덱스의 B+Tree 구조와 락이 인덱스 레코드에 걸린다는 것, Record, Gap, Next-Key Lock, 범위 조건과 격리 수준별 락 범위를 봅니다
 comment: true
@@ -29,6 +29,16 @@ import Ch37ReadCommittedRangeLocks from "./Ch37ReadCommittedRangeLocks.vue";
 import Ch38RepeatableReadRangeLocks from "./Ch38RepeatableReadRangeLocks.vue";
 import Ch39FullScanLocks from "./Ch39FullScanLocks.vue";
 </script>
+
+:::info 🎬 InnoDB 락과 MVCC 시리즈
+
+1. [락 vs MVCC, 그리고 둘의 경계를 정하는 격리 수준](../innodb-lock-1-version-chain/index.md)
+2. [락을 걸고 읽으면 벌어지는 일 (FOR UPDATE, 공유락과 배타락)](../innodb-lock-2-locking-read/index.md)
+3. **B+Tree 와 인덱스 레코드 락**
+4. [DB를 활용한 작업 큐와 SKIP LOCKED](../innodb-lock-4-job-queue/index.md)
+5. [B+Tree 인덱스의 락 순서에 의해 발생하는 데드락](../innodb-lock-5-deadlock/index.md)
+
+:::
 
 [이전 글](../innodb-lock-2-locking-read/index.md)에서는 `FOR UPDATE` 로 행에 락을 걸고 읽는 방법을 봤습니다. <br/>
 그런데 InnoDB 의 락은 사실 "행" 이 아니라 **인덱스 레코드**에 걸립니다. <br/>
