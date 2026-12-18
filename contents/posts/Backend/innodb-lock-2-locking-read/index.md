@@ -1,6 +1,6 @@
 ---
-title: InnoDB 락 2 - 락을 걸고 읽으면 벌어지는 일 (FOR UPDATE, 공유락과 배타락)
-createdAt: 2026-12-05
+title: InnoDB 락과 MVCC 2 - 락을 걸고 읽으면 벌어지는 일 (FOR UPDATE, 공유락과 배타락)
+createdAt: 2026-12-13
 category: Backend
 description: 잠금 읽기와 공유, 배타 락의 동작, 락이 풀리는 시점과 충돌을 확인하는 도구를 봅니다
 comment: true
@@ -18,6 +18,16 @@ import Ch18LockReleaseAtCommit from "./Ch18LockReleaseAtCommit.vue";
 import Ch19ThreeWaysToBlock from "./Ch19ThreeWaysToBlock.vue";
 import Ch20ToolsForConflicts from "./Ch20ToolsForConflicts.vue";
 </script>
+
+:::info 🎬 InnoDB 락과 MVCC 시리즈
+
+1. [락 vs MVCC, 그리고 둘의 경계를 정하는 격리 수준](../innodb-lock-1-version-chain/index.md)
+2. **락을 걸고 읽으면 벌어지는 일 (FOR UPDATE, 공유락과 배타락)**
+3. [B+Tree 와 인덱스 레코드 락](../innodb-lock-3-index-record-lock/index.md)
+4. [DB를 활용한 작업 큐와 SKIP LOCKED](../innodb-lock-4-job-queue/index.md)
+5. [B+Tree 인덱스의 락 순서에 의해 발생하는 데드락](../innodb-lock-5-deadlock/index.md)
+
+:::
 
 [이전 글](../innodb-lock-1-version-chain/index.md)에서는 MVCC 의 버전 체인과 격리 수준에 대해서 알아봤습니다. <br/>
 일반 SELECT 는 락 없이 스냅샷을 읽기 때문에 다른 트랜잭션과 부딪히지 않았습니다.

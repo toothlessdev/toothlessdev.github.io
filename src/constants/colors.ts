@@ -11,7 +11,7 @@ export const categoryColorMap: Record<string, string> = {
 };
 
 /**
- * 카테고리에 해당하는 색상을 가져옵니다
+ * 카테고리에 해당하는 색상
  * @param category - 카테고리명
  * @returns 해당 카테고리의 색상 또는 기본 색상
  */

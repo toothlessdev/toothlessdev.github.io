@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import DeckChapter from "../innodb-lock-core/DeckChapter.vue";
+import InnodbAnimatedFrame from "../innodb-lock-core/InnodbAnimatedSection/InnodbAnimatedFrame.vue";
 </script>
 
 <template>
-    <DeckChapter :chapter="19" />
+    <InnodbAnimatedFrame :chapter="19" />
 </template>
