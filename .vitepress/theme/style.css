@@ -102,8 +102,6 @@
 html {
     overflow-y: scroll;
     font-size: 90%;
-    /* 브라우저 90% 배율처럼 글자, 여백, 폭을 한꺼번에 줄입니다. 값을 바꾸면 --tl-zoom 도 같이 바꿉니다. */
-    zoom: var(--tl-zoom);
 }
 
 ::selection {
@@ -135,10 +133,8 @@ html {
 }
 
 :root {
-    --tl-zoom: 0.9;
     --tl-shell-width: 1240px;
-    /* zoom 안에서는 vw 도 같이 줄어드므로 배율로 나눠서 실제 화면 너비에 맞춥니다 */
-    --tl-shell-edge: max(32px, calc((100vw / var(--tl-zoom) - var(--tl-shell-width)) / 2));
+    --tl-shell-edge: max(32px, calc((100vw - var(--tl-shell-width)) / 2));
 
     --tl-content-width: 688px;
     --tl-content-start: calc(var(--tl-shell-edge) + var(--vp-sidebar-width) + 64px);
@@ -345,7 +341,7 @@ html {
 
 @media (max-width: 959px) {
     .VPSidebar {
-        width: min(300px, calc(100vw / var(--tl-zoom) - 56px)) !important;
+        width: min(300px, calc(100vw - 56px)) !important;
         padding: 24px 16px 96px !important;
         box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18) !important;
     }
